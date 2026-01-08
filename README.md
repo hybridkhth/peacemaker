@@ -1,0 +1,1 @@
+this is a platform to counter propaganda. the homescreen will display a list of problematic post that needs a correction comment or a report
