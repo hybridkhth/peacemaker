@@ -1,6 +1,7 @@
 <script>
 	import "bootstrap/dist/css/bootstrap.min.css";
 	import "bootstrap/dist/js/bootstrap.bundle.min.js";
+	export let data;
 
 	// dummy links
 	const socialAccounts = [
@@ -32,9 +33,17 @@
 </script>
 
 <div class="d-flex flex-column min-vh-100">
-	<nav class="navbar navbar-expand-lg navbar-light bg-light">
-		<div class="container-fluid">
+	<nav class="navbar bg-light">
+		<div class="container-fluid position-relative">
 			<a class="navbar-brand" href="/">Peacemaker</a>
+			<div
+				class="navbar-brand align-items-center gap-2 position-absolute top-50 start-50 translate-middle"
+			>
+				<span class="fw-bold text-success">
+					{data.memberCount}
+				</span>
+				<span class="text-muted small">Peacemakers</span>
+			</div>
 		</div>
 	</nav>
 
@@ -43,21 +52,19 @@
 	</div>
 
 	<footer class="py-3 my-4 border-top mt-auto">
-		<div class="container d-flex justify-content-center align-items-center">
-			<ul class="nav list-unstyled d-flex">
-				{#each socialAccounts as account}
-					<li class="ms-3">
-						<a
-							class="text-secondary"
-							href={account.url}
-							target="_blank"
-							aria-label={account.name}
-						>
-							{account.name}
-						</a>
-					</li>
-				{/each}
-			</ul>
+		<div
+			class="container d-flex justify-content-center align-items-center gap-3"
+		>
+			{#each socialAccounts as account}
+				<a
+					class="text-secondary"
+					href={account.url}
+					target="_blank"
+					aria-label={account.name}
+				>
+					{account.name}
+				</a>
+			{/each}
 		</div>
 	</footer>
 </div>

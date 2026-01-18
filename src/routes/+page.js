@@ -9,47 +9,50 @@ const domainMap = {
     'ytt': 'https://www.youtube.com'
 }
 
+const decodeUrl = (post) => {
+    for (const [encoded, decoded] of Object.entries(domainMap)) {
+        if (post.url.startsWith(encoded)) {
+            post.url = post.url.replace(encoded, decoded);
+            break;
+        }
+    }
+    return post;
+};
+
 export const load = async () => {
-    const sevenDaysAgo = Date.now() - 7 * 24 * 3600 * 1000;
+    let posts = JSON.parse(localStorage.getItem("cachedPosts") || "[]");
+    let successfulPosts = JSON.parse(localStorage.getItem("cachedSuccessfulPosts") || "[]");
 
-    // Always fetch fresh data to ensure progress bars are accurate
-    let posts = await pb.collection('post')
-        .getFullList({
+    const lastRefresh = parseInt(localStorage.getItem("postsLastRefresh") || "0");
+    const needRefresh = Date.now() - lastRefresh > 3600 * 1000;
+
+    if (needRefresh || !posts || !successfulPosts) {
+        const sevenDaysAgo = Date.now() - 7 * 24 * 3600 * 1000;
+
+        // Fetch Active Posts
+        posts = await pb.collection('post').getFullList({
             filter: `createdOn > ${sevenDaysAgo} && currentTally < targetTally`,
-            sort: 'createdOn',
+            sort: '-createdOn',
             limit: 50
-        });
+        }).catch(() => { });
+        posts = posts.map(decodeUrl);
 
-    const completedPosts = JSON.parse(localStorage.getItem('completedPosts') || '[]');
-
-    // Filter out completed posts for the main view
-    posts = posts.filter(({ id }) => !completedPosts.includes(id));
-
-    // Decode URLs
-    posts = posts.map(post => {
-        for (const [encoded, decoded] of Object.entries(domainMap))
-            if (post.url.startsWith(encoded)) {
-                post.url = post.url.replace(encoded, decoded);
-                break;
-            }
-        return post;
-    });
-
-    // Fetch successful posts (resolved history)
-    let successfulPosts = await pb.collection('post')
-        .getFullList({
+        // Fetch Successful Posts
+        successfulPosts = await pb.collection('post').getFullList({
             filter: `currentTally >= targetTally`,
-            sort: '-createdOn' // sort by most recently updated/resolved
-        });
+            sort: '-createdOn'
+        }).catch(() => { });
+        successfulPosts = successfulPosts.map(decodeUrl);
 
-    successfulPosts = successfulPosts.map(post => {
-        for (const [encoded, decoded] of Object.entries(domainMap))
-            if (post.url.startsWith(encoded)) {
-                post.url = post.url.replace(encoded, decoded);
-                break;
-            }
-        return post;
-    });
+        // Cache Data
+        localStorage.setItem("cachedPosts", JSON.stringify(posts));
+        localStorage.setItem("cachedSuccessfulPosts", JSON.stringify(successfulPosts));
+        localStorage.setItem("postsLastRefresh", Date.now().toString());
+    }
+
+    // Always filter completed posts based on local user state
+    const completedPosts = JSON.parse(localStorage.getItem('completedPosts') || '[]');
+    posts = posts.filter(({ id }) => !completedPosts.includes(id));
 
     return { posts, successfulPosts };
 }

@@ -34,50 +34,15 @@
         },
     ];
 
-    // Phase 3 Carousel
-    let briefingStep = 0;
-    const briefingCards = [
-        {
-            title: "Identify",
-            icon: "🧐",
-            desc: "See a post that is spreading misinformation?",
-        },
-        {
-            title: "Act",
-            icon: "🛡️",
-            desc: "Click 'Report' or 'Correct' to add your weight to the truth.",
-        },
-        {
-            title: "Resolve",
-            icon: "🕊️",
-            desc: "When a post hits its Target Score, it is neutralized. Watch your impact grow.",
-        },
-    ];
-
     function selectNationality(nat) {
         localStorage.setItem("nationality", nat);
-
-        // Start Animation Sequence
         countTriggered = true;
-
-        // 1. Zoom/Center happens via HTML conditional (see below)
-
-        // 2. Increment number midway through animation
         setTimeout(() => {
             memberCount++;
+            localStorage.setItem("memberCount", memberCount);
             pb.send(`/new_member/${nat}`, { method: "POST" });
         }, 800);
-
-        // 3. Move to next phase
-        setTimeout(() => (phase = 2), 2500);
-    }
-
-    function nextBriefing() {
-        if (briefingStep < briefingCards.length - 1) {
-            briefingStep++;
-        } else {
-            dispatch("complete");
-        }
+        setTimeout(() => phase++, 2500);
     }
 </script>
 
@@ -180,11 +145,9 @@
                         ? 'btn-dark'
                         : 'btn-outline-dark'} btn-lg px-5 rounded-pill shadow"
                     onclick={() => {
-                        if (manifestoStep < manifestoPillars.length - 1) {
-                            manifestoStep++;
-                        } else {
-                            phase = 3;
-                        }
+                        if (manifestoStep == manifestoPillars.length - 1)
+                            dispatch("complete");
+                        else manifestoStep++;
                     }}
                 >
                     {manifestoStep === manifestoPillars.length - 1
@@ -204,50 +167,6 @@
                     ></div>
                 {/each}
             </div>
-        </div>
-    {/if}
-
-    <!-- PHASE 3: BRIEFING -->
-    {#if phase === 3}
-        <div
-            class="text-center container"
-            style="max-width: 600px;"
-            in:fly={{ x: 100, duration: 500 }}
-        >
-            <h2 class="fw-bold mb-5">Your Briefing</h2>
-
-            <div class="card shadow border-0 mb-5 p-5">
-                <div class="display-1 mb-4">
-                    {briefingCards[briefingStep].icon}
-                </div>
-                <h3 class="fw-bold mb-3">
-                    {briefingCards[briefingStep].title}
-                </h3>
-                <p class="fs-5 text-muted">
-                    {briefingCards[briefingStep].desc}
-                </p>
-
-                <!-- Progress Dots -->
-                <div class="d-flex justify-content-center gap-2 mt-4">
-                    {#each briefingCards as _, i}
-                        <div
-                            class="rounded-circle {i === briefingStep
-                                ? 'bg-primary'
-                                : 'bg-secondary opacity-25'}"
-                            style="width: 10px; height: 10px;"
-                        ></div>
-                    {/each}
-                </div>
-            </div>
-
-            <button
-                class="btn btn-primary btn-lg px-5 rounded-pill w-100 py-3"
-                onclick={nextBriefing}
-            >
-                {briefingStep === briefingCards.length - 1
-                    ? "Start Mission"
-                    : "Next"}
-            </button>
         </div>
     {/if}
 </div>
@@ -283,10 +202,6 @@
         transition:
             color 0.3s,
             transform 0.3s;
-    }
-    .counter.glow {
-        color: #198754;
-        transform: scale(1.1);
     }
 
     .pillar-card {

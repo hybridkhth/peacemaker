@@ -8,7 +8,7 @@
     let successfulPosts = data.successfulPosts;
 
     let showWelcomeScreen = !localStorage.getItem("welcomeAlreadyShown");
-    localStorage.setItem("welcomeAlreadyShown", "true");
+    localStorage.setItem("welcomeAlreadyShown", "1");
 
     let completedPosts = JSON.parse(
         localStorage.getItem("completedPosts") || "[]",
@@ -19,21 +19,16 @@
     let overlayTally = 0;
 
     function triggerCounterAnimation(currentTally) {
-        overlayTally = currentTally || 0;
+        overlayTally ??= 0;
         showCounterOverlay = true;
-
         // Wait for zoom in, then increment
         setTimeout(() => overlayTally++, 600);
-
         // Hide after user registers the change
         setTimeout(() => (showCounterOverlay = false), 2000);
     }
 
     // Calculate User Stats
     $: totalContributions = completedPosts.length;
-    $: successStories = successfulPosts.filter((p) =>
-        completedPosts.includes(p.id),
-    ).length;
 
     function getProgressColor(current, target) {
         const percentage = (current / target) * 100;
@@ -62,29 +57,36 @@
 
             {#each posts as post (post.id)}
                 <div class="card mb-3 shadow-sm border-0" out:fade>
-                    <div class="card-body">
-                        <div class="d-flex gap-3 align-items-start mb-3">
+                    <div class="card-body pt-4">
+                        <div class="d-flex gap-4 align-items-start mb-4">
+                            <!-- Left: Content -->
                             <div class="flex-grow-1 overflow-hidden">
-                                <div class="mb-2">
+                                <div class="mb-3">
                                     <span
-                                        class="badge bg-light text-dark border"
-                                        >{post.khmer
-                                            ? "🇰🇭 Khmer"
-                                            : "🇹🇭 Thai"}</span
+                                        class="badge bg-light text-dark border d-inline-flex align-items-center gap-2"
                                     >
+                                        {#if post.khmer}
+                                            🇰🇭 Khmer
+                                        {:else}
+                                            🇹🇭 Thai
+                                        {/if}
+                                    </span>
                                 </div>
 
                                 {#if post.comment}
                                     <div
-                                        class="p-2 bg-light rounded border text-muted small position-relative"
+                                        class="p-3 bg-light rounded border position-relative"
                                     >
                                         <div
-                                            class="d-flex justify-content-between align-items-start mb-1"
+                                            class="d-flex justify-content-between align-items-start mb-2"
                                         >
-                                            <strong>what to comment:</strong>
+                                            <span
+                                                class="small fw-bold text-secondary"
+                                            >
+                                                What to comment:
+                                            </span>
                                             <button
-                                                class="btn btn-link p-0 text-decoration-none shadow-none"
-                                                style="font-size: 0.8rem;"
+                                                class="btn btn-sm btn-link p-0 text-decoration-none text-muted"
                                                 onclick={(e) =>
                                                     navigator.clipboard
                                                         .writeText(post.comment)
@@ -100,18 +102,18 @@
                                                                 2000,
                                                             );
                                                         })}
-                                                title="Copy template"
                                             >
                                                 Copy
                                             </button>
                                         </div>
-                                        <div class="fst-italic">
-                                            "{post.comment}"
+                                        <div>
+                                            {post.comment}
                                         </div>
                                     </div>
                                 {/if}
                             </div>
 
+                            <!-- Right: Buttons -->
                             <div
                                 class="d-flex flex-column gap-2"
                                 style="min-width: 140px;"
@@ -119,12 +121,13 @@
                                 <a
                                     href={post.url}
                                     target="_blank"
-                                    class="btn btn-primary"
+                                    class="btn btn-outline-dark w-100"
                                 >
-                                    go to post
+                                    {post.promote ? "Promote" : "Go to Post"}
+                                    <span class="ms-1">↗</span>
                                 </a>
                                 <button
-                                    class="btn btn-success pulse-btn"
+                                    class="btn btn-success w-100 pulse-btn"
                                     onclick={(e) => {
                                         if (!window.confirm("Done?")) return;
 
@@ -161,10 +164,10 @@
                         <!-- Mission Progress -->
                         <div>
                             <div
-                                class="d-flex justify-content-between text-muted small mb-1"
+                                class="d-flex justify-content-between text-muted small mb-2"
                             >
                                 <span>Mission Progress</span>
-                                <span
+                                <span class="fw-bold"
                                     >{post.currentTally ||
                                         0}/{post.targetTally || 50} Actions</span
                                 >
@@ -214,7 +217,7 @@
                         </div>
                         <div class="col-6">
                             <h3 class="fw-bold text-success mb-1">
-                                {successStories}
+                                {successfulPosts.length}
                             </h3>
                             <small class="text-muted">Success Stories</small>
                         </div>
@@ -234,10 +237,8 @@
                                 class="text-truncate"
                                 style="max-width: 200px;"
                             >
-                                <small class="d-block text-muted"
-                                    >{post.khmer
-                                        ? "Cambodia"
-                                        : "Thailand"}</small
+                                <a href={post.url} class="d-block text-muted"
+                                    >{post.url}</a
                                 >
                                 <small class="d-block text-success"
                                     >{post.targetTally} people {post.report
@@ -282,109 +283,88 @@
 {/if}
 
 <!-- Modal -->
-<div class="modal fade" id="modal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Propose New Assignment</h5>
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="modal"
-                    aria-label="Close"
-                ></button>
-            </div>
-            <form
-                onsubmit={(e) => {
-                    e.preventDefault();
-                    const form = e.target;
-                    pb.collection("post")
-                        .create({
-                            url: form.url.value,
-                            comment: form.comment.value,
-                            report: form.report.checked,
-                            khmer: form.khmer.value,
-                        })
-                        .then(() => {
-                            alert(
-                                "Your post will be reviewed by our core team",
-                            );
-                            form.reset();
-                            bootstrap.Modal.getInstance(
-                                document.getElementById("modal"),
-                            ).hide();
-                        })
-                        .catch((err) => {
-                            if (err.message == "Failed to create record.")
-                                alert("This post already exists");
-                            else alert(err.message);
-                        });
-                }}
-            >
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="url" class="form-label">Post URL</label>
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="url"
-                            name="url"
-                            placeholder="https://..."
+<div class="modal fade" id="modal">
+    <div class="modal-dialog modal-content">
+        <form
+            onsubmit={(e) => {
+                e.preventDefault();
+                const form = e.target;
+                pb.collection("post")
+                    .create({
+                        url: form.url.value,
+                        comment: form.comment.value,
+                        report: form.report.checked,
+                        khmer: form.khmer.value,
+                    })
+                    .then(() =>
+                        alert("Your post will be reviewed by our core team"),
+                    )
+                    .catch((err) => {
+                        if (err.message == "Failed to create record.")
+                            alert("This post already exists");
+                        else alert(err.message);
+                    });
+            }}
+        >
+            <div class="modal-body">
+                <div class="mb-3">
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="url"
+                        placeholder="https://..."
+                        required
+                    />
+                </div>
+                <div class="mb-3">
+                    <textarea
+                        class="form-control"
+                        name="comment"
+                        rows="3"
+                        placeholder="Copy paste the comment here..."
+                        required
+                    ></textarea>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <label for="khmer" class="form-label">Origin</label>
+                        <select
+                            class="form-select"
+                            id="khmer"
+                            name="khmer"
                             required
+                        >
+                            <option value={false}>Thailand</option>
+                            <option value={true}>Cambodia</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-check-label" for="report">
+                            need to report?
+                        </label>
+                        <br />
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="report"
+                            id="report"
                         />
                     </div>
-                    <div class="mb-3">
-                        <label for="comment" class="form-label"
-                            >Suggested Comment</label
-                        >
-                        <textarea
-                            class="form-control"
-                            id="comment"
-                            name="comment"
-                            rows="3"
-                            placeholder="Copy paste the comment here..."
-                            required
-                        ></textarea>
-                    </div>
-                    <div class="row">
-                        <div class="col-6">
-                            <label for="khmer" class="form-label">Origin</label>
-                            <select
-                                class="form-select"
-                                id="khmer"
-                                name="khmer"
-                                required
-                            >
-                                <option value={true}>Cambodia</option>
-                                <option value={false}>Thailand</option>
-                            </select>
-                        </div>
-                        <div class="col-6 d-flex align-items-end mb-2">
-                            <div class="form-check">
-                                <input
-                                    class="form-check-input"
-                                    type="checkbox"
-                                    name="report"
-                                    id="report"
-                                />
-                                <label class="form-check-label" for="report">
-                                    need to report?
-                                </label>
-                            </div>
-                        </div>
-                    </div>
                 </div>
-                <div class="modal-footer">
-                    <button
-                        type="button"
-                        class="btn btn-secondary"
-                        data-bs-dismiss="modal">Close</button
-                    >
-                    <button type="submit" class="btn btn-primary">Submit</button
-                    >
-                </div>
-            </form>
-        </div>
+            </div>
+            <div class="modal-footer">
+                <button data-bs-dismiss="modal" class="btn btn-secondary">
+                    Close
+                </button>
+                <button
+                    type="submit"
+                    data-bs-dismiss="modal"
+                    class="btn btn-primary"
+                >
+                    Submit
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
