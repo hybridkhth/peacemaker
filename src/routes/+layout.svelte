@@ -33,17 +33,15 @@
 </script>
 
 <div class="d-flex flex-column min-vh-100">
-	<nav class="navbar bg-light">
-		<div class="container-fluid position-relative">
-			<a class="navbar-brand" href="/">Peacemaker</a>
-			<div
-				class="navbar-brand align-items-center gap-2 position-absolute top-50 start-50 translate-middle"
-			>
-				<span class="fw-bold text-success">
-					{data.memberCount}
-				</span>
-				<span class="text-muted small">Peacemakers</span>
-			</div>
+	<nav class="navbar bg-light container-fluid position-relative">
+		<a class="navbar-brand" href="/">Peacemaker</a>
+		<div
+			class="navbar-brand align-items-center gap-2 position-absolute top-50 start-50 translate-middle"
+		>
+			<span class="fw-bold text-success">
+				{data.memberCount}
+			</span>
+			<span class="text-muted small">Peacemakers</span>
 		</div>
 	</nav>
 

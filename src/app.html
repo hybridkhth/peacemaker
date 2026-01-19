@@ -1,14 +1,28 @@
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		%sveltekit.head%
-	</head>
-	<script>
-      window.addEventListener('beforeinstallprompt', e => window.deferredInstallPrompt = e);
-    </script>
-	<body data-sveltekit-preload-data="hover">
-		<div style="display: contents">%sveltekit.body%</div>
-	</body>
+
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<link rel="icon" href="%sveltekit.assets%/logo-192.png" />
+	<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+	%sveltekit.head%
+</head>
+<script>
+	window.addEventListener('beforeinstallprompt', e => {
+		if (window.deferredInstallPrompt)
+			return;
+		window.deferredInstallPrompt = e;
+		setTimeout(() => {
+			document.querySelector('nav')
+				.insertAdjacentHTML('beforeend',
+					'<button onclick="window.deferredInstallPrompt.prompt()" class="btn btn-primary">Install</button>');
+		}, 2000);
+	});
+</script>
+
+<body data-sveltekit-preload-data="hover">
+	<div style="display: contents">%sveltekit.body%</div>
+</body>
+
 </html>

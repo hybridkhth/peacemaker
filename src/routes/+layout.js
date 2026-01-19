@@ -1,6 +1,7 @@
 import pb from "$lib/pocketbase";
 
 export const ssr = false;
+export const prerender = true;
 
 export const load = async () => {
     let memberCount = parseInt(localStorage.getItem("memberCount"));

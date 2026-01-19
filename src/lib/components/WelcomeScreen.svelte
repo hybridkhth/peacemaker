@@ -27,7 +27,7 @@
             color: "#198754",
         },
         {
-            title: "3. Pormote Mature Thinking on complex matters",
+            title: "3. Promote Mature Thinking on complex matters",
             desc: "when there's a condemn post, we make sure to express our mature positions on the subject.",
             images: ["/examples/condemn_kh.jpg", "/examples/condemn_th.jpg"],
             color: "#dc3545",
