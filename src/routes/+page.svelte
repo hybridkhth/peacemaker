@@ -19,7 +19,7 @@
     let overlayTally = 0;
 
     function triggerCounterAnimation(currentTally) {
-        overlayTally ??= 0;
+        overlayTally = currentTally;
         showCounterOverlay = true;
         // Wait for zoom in, then increment
         setTimeout(() => overlayTally++, 600);
@@ -29,13 +29,6 @@
 
     // Calculate User Stats
     $: totalContributions = completedPosts.length;
-
-    function getProgressColor(current, target) {
-        const percentage = (current / target) * 100;
-        if (percentage < 33) return "bg-secondary";
-        if (percentage < 66) return "bg-primary";
-        return "bg-success";
-    }
 </script>
 
 {#if showWelcomeScreen}
@@ -184,21 +177,20 @@
                                         // Create ripple/pulse effect visually if needed, but handled by logic below
                                         pb.send(`/done/${post.id}`, {
                                             method: "POST",
-                                        }).then(() => {
-                                            // Optimistic update
-                                            completedPosts = [
-                                                ...completedPosts,
-                                                post.id,
-                                            ];
-                                            localStorage.setItem(
-                                                "completedPosts",
-                                                JSON.stringify(completedPosts),
-                                            );
-                                            // Remove from view
-                                            posts = posts.filter(
-                                                (p) => p.id !== post.id,
-                                            );
                                         });
+                                        // Optimistic update
+                                        completedPosts = [
+                                            ...completedPosts,
+                                            post.id,
+                                        ];
+                                        localStorage.setItem(
+                                            "completedPosts",
+                                            JSON.stringify(completedPosts),
+                                        );
+                                        // Remove from view
+                                        posts = posts.filter(
+                                            ({ id }) => id !== post.id,
+                                        );
                                     }}
                                 >
                                     Mark Done
@@ -219,10 +211,7 @@
                             </div>
                             <div class="progress" style="height: 10px;">
                                 <div
-                                    class="progress-bar {getProgressColor(
-                                        post.currentTally || 0,
-                                        post.targetTally || 50,
-                                    )} progress-bar-striped progress-bar-animated"
+                                    class="progress-bar bg-success progress-bar-striped progress-bar-animated"
                                     role="progressbar"
                                     style="width: {Math.min(
                                         100,
