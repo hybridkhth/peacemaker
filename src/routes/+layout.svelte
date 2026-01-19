@@ -6,10 +6,6 @@
 	// dummy links
 	const socialAccounts = [
 		{
-			name: "khmerthaipeace@gmail.com",
-			url: "mailto:khmerthaipeace@gmail.com",
-		},
-		{
 			name: "discord",
 			url: "https://discord.gg/27XAgTgucJ",
 		},
@@ -50,6 +46,18 @@
 	</div>
 
 	<footer class="py-3 my-4 border-top mt-auto">
+		<div
+			class="container d-flex justify-content-center align-items-center gap-3"
+		>
+			<a
+				class="text-secondary"
+				href="mailto:khmerthaipeace@gmail.com"
+				target="_blank"
+				aria-label="khmerthaipeace@gmail.com"
+			>
+				khmerthaipeace@gmail.com
+			</a>
+		</div>
 		<div
 			class="container d-flex justify-content-center align-items-center gap-3"
 		>

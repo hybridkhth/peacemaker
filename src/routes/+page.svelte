@@ -45,7 +45,6 @@
         <!-- Main Content: Active Assignments -->
         <div class="col-lg-8">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h4 class="mb-0">Active Assignments</h4>
                 <button
                     class="btn btn-dark"
                     data-bs-toggle="modal"
