@@ -60,21 +60,9 @@
                         <div class="d-flex gap-4 align-items-start mb-4">
                             <!-- Left: Content -->
                             <div class="flex-grow-1 overflow-hidden">
-                                <div class="mb-3">
-                                    <span
-                                        class="badge bg-light text-dark border d-inline-flex align-items-center gap-2"
-                                    >
-                                        {#if post.khmer}
-                                            🇰🇭 Khmer
-                                        {:else}
-                                            🇹🇭 Thai
-                                        {/if}
-                                    </span>
-                                </div>
-
-                                {#if post.comment}
+                                {#if post.khStatement}
                                     <div
-                                        class="p-3 bg-light rounded border position-relative"
+                                        class="p-3 bg-light rounded border position-relative mb-3"
                                     >
                                         <div
                                             class="d-flex justify-content-between align-items-start mb-2"
@@ -82,13 +70,20 @@
                                             <span
                                                 class="small fw-bold text-secondary"
                                             >
-                                                What to comment:
+                                                <img
+                                                    src="kh_flag.png"
+                                                    alt="Khmer Flag"
+                                                    style="width: 40px;"
+                                                />
+                                                Khmer Statement:
                                             </span>
                                             <button
                                                 class="btn btn-sm btn-link p-0 text-decoration-none text-muted"
                                                 onclick={(e) =>
                                                     navigator.clipboard
-                                                        .writeText(post.comment)
+                                                        .writeText(
+                                                            post.khStatement,
+                                                        )
                                                         .then(() => {
                                                             const btn =
                                                                 e.target;
@@ -106,7 +101,52 @@
                                             </button>
                                         </div>
                                         <div>
-                                            {post.comment}
+                                            {post.khStatement}
+                                        </div>
+                                    </div>
+                                {/if}
+                                {#if post.thStatement}
+                                    <div
+                                        class="p-3 bg-light rounded border position-relative"
+                                    >
+                                        <div
+                                            class="d-flex justify-content-between align-items-start mb-2"
+                                        >
+                                            <span
+                                                class="small fw-bold text-secondary"
+                                            >
+                                                <img
+                                                    src="th_flag.png"
+                                                    alt="Thai Flag"
+                                                    style="width: 40px;"
+                                                />
+                                                Thai Statement:
+                                            </span>
+                                            <button
+                                                class="btn btn-sm btn-link p-0 text-decoration-none text-muted"
+                                                onclick={(e) =>
+                                                    navigator.clipboard
+                                                        .writeText(
+                                                            post.thStatement,
+                                                        )
+                                                        .then(() => {
+                                                            const btn =
+                                                                e.target;
+                                                            btn.innerText =
+                                                                "Copied";
+                                                            setTimeout(
+                                                                () =>
+                                                                    (btn.innerText =
+                                                                        "Copy"),
+                                                                2000,
+                                                            );
+                                                        })}
+                                            >
+                                                Copy
+                                            </button>
+                                        </div>
+                                        <div>
+                                            {post.thStatement}
                                         </div>
                                     </div>
                                 {/if}
@@ -122,7 +162,13 @@
                                     target="_blank"
                                     class="btn btn-outline-dark w-100"
                                 >
-                                    {post.promote ? "Promote" : "Go to Post"}
+                                    {#if post.promote}
+                                        Promote
+                                    {:else if post.report}
+                                        Report
+                                    {:else}
+                                        Go to Post
+                                    {/if}
                                     <span class="ms-1">↗</span>
                                 </a>
                                 <button
@@ -291,9 +337,12 @@
                 pb.collection("post")
                     .create({
                         url: form.url.value,
-                        comment: form.comment.value,
+                        thStatement: form.thStatement.value,
+                        khStatement: form.khStatement.value,
                         report: form.report.checked,
+                        promote: form.promote.checked,
                         khmer: form.khmer.value,
+                        targetTally: 50,
                     })
                     .then(() =>
                         alert("Your post will be reviewed by our core team"),
@@ -318,26 +367,43 @@
                 <div class="mb-3">
                     <textarea
                         class="form-control"
-                        name="comment"
+                        name="khStatement"
+                        id="khStatement"
                         rows="3"
-                        placeholder="Copy paste the comment here..."
-                        required
+                        placeholder="What should a mature Cambodian say?"
+                    ></textarea>
+                </div>
+                <div class="mb-3">
+                    <textarea
+                        class="form-control"
+                        name="thStatement"
+                        id="thStatement"
+                        rows="3"
+                        placeholder="What should a mature Thai say?"
                     ></textarea>
                 </div>
                 <div class="row">
                     <div class="col-6">
-                        <label for="khmer" class="form-label">Origin</label>
                         <select
                             class="form-select"
                             id="khmer"
                             name="khmer"
                             required
                         >
+                            <option value={false} disabled selected
+                                >origin</option
+                            >
                             <option value={false}>Thailand</option>
                             <option value={true}>Cambodia</option>
                         </select>
                     </div>
                     <div class="col-6">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="report"
+                            id="report"
+                        />
                         <label class="form-check-label" for="report">
                             need to report?
                         </label>
@@ -345,9 +411,12 @@
                         <input
                             class="form-check-input"
                             type="checkbox"
-                            name="report"
-                            id="report"
+                            name="promote"
+                            id="promote"
                         />
+                        <label class="form-check-label" for="promote">
+                            need to promote?
+                        </label>
                     </div>
                 </div>
             </div>

@@ -29,7 +29,7 @@
 </script>
 
 <div class="d-flex flex-column min-vh-100">
-	<nav class="navbar bg-light container-fluid position-relative">
+	<nav class="navbar bg-light container-fluid position-relative p-2">
 		<a class="navbar-brand" href="/">Peacemaker</a>
 		<div
 			class="navbar-brand align-items-center gap-2 position-absolute top-50 start-50 translate-middle"

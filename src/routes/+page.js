@@ -23,31 +23,36 @@ export const load = async () => {
     let posts = JSON.parse(localStorage.getItem("cachedPosts") || "[]");
     let successfulPosts = JSON.parse(localStorage.getItem("cachedSuccessfulPosts") || "[]");
 
-    const lastRefresh = parseInt(localStorage.getItem("postsLastRefresh") || "0");
+    // ensure we have only the most recent posts
+    const sevenDayAgo = Date.now() - 7 * 24 * 3600 * 1000;
+    posts = posts.filter(({ createdOn }) => createdOn > sevenDayAgo);
+    successfulPosts = successfulPosts.filter(({ createdOn }) => createdOn > sevenDayAgo);
+
+    // refresh every hour
+    let lastRefresh = parseInt(localStorage.getItem("lastRefresh"));
     const needRefresh = Date.now() - lastRefresh > 3600 * 1000;
 
-    if (needRefresh || !posts || !successfulPosts) {
-        const sevenDaysAgo = Date.now() - 7 * 24 * 3600 * 1000;
-
+    if (needRefresh || !posts.length || !successfulPosts.length) {
         // Fetch Active Posts
-        posts = await pb.collection('post').getFullList({
-            filter: `createdOn > ${sevenDaysAgo} && currentTally < targetTally`,
+        await pb.collection('post').getList(1, 50, {
+            filter: `createdOn > ${sevenDayAgo} && currentTally < targetTally`,
             sort: '-createdOn',
-            limit: 50
-        }).catch(() => { });
+        }).then(({ items }) => posts = items)
+            .catch(() => { });
         posts = posts.map(decodeUrl);
 
         // Fetch Successful Posts
-        successfulPosts = await pb.collection('post').getFullList({
+        await pb.collection('post').getList(1, 50, {
             filter: `currentTally >= targetTally`,
             sort: '-createdOn'
-        }).catch(() => { });
+        }).then(({ items }) => successfulPosts = items)
+            .catch(() => { });
         successfulPosts = successfulPosts.map(decodeUrl);
 
         // Cache Data
         localStorage.setItem("cachedPosts", JSON.stringify(posts));
         localStorage.setItem("cachedSuccessfulPosts", JSON.stringify(successfulPosts));
-        localStorage.setItem("postsLastRefresh", Date.now().toString());
+        localStorage.setItem("lastRefresh", Date.now().toString());
     }
 
     // Always filter completed posts based on local user state
