@@ -34,19 +34,16 @@
 <div class="d-flex flex-column min-vh-100">
 	<nav class="navbar bg-light container-fluid position-relative p-2">
 		<a class="navbar-brand" href="/">Peacemaker</a>
-		<div
-			class="navbar-brand align-items-center gap-2 position-absolute top-50 start-50 translate-middle"
-		>
-			<span class="fw-bold text-success">
-				{data.memberCount}
-			</span>
-			<span class="text-muted small">Peacemakers</span>
-		</div>
+		<button class="btn btn-secondary">
+			{data.memberCount} Peacemakers
+		</button>
 		{#if $user}
 			<button
 				class="btn btn-primary"
-				onclick={() => goto("/delete-profile")}>{$user.name}</button
+				onclick={() => goto("/delete-profile")}
 			>
+				{$user.name}
+			</button>
 		{:else}
 			<button class="btn btn-primary" onclick={login}>login</button>
 		{/if}
