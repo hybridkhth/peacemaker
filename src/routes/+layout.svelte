@@ -1,6 +1,9 @@
 <script>
 	import "bootstrap/dist/css/bootstrap.min.css";
 	import "bootstrap/dist/js/bootstrap.bundle.min.js";
+	import { pb, user, login } from "$lib/pocketbase";
+	import { goto } from "$app/navigation";
+
 	export let data;
 
 	// dummy links
@@ -39,6 +42,14 @@
 			</span>
 			<span class="text-muted small">Peacemakers</span>
 		</div>
+		{#if $user}
+			<button
+				class="btn btn-primary"
+				onclick={() => goto("/delete-profile")}>{$user.name}</button
+			>
+		{:else}
+			<button class="btn btn-primary" onclick={login}>login</button>
+		{/if}
 	</nav>
 
 	<div class="container mt-4 flex-grow-1">
