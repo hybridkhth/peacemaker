@@ -12,7 +12,8 @@
 
     let nationality = localStorage.getItem("nationality");
 
-    let showWelcomeScreen = !localStorage.getItem("welcomeAlreadyShown");
+    // let showWelcomeScreen = !localStorage.getItem("welcomeAlreadyShown");
+    let showWelcomeScreen = false;
     localStorage.setItem("welcomeAlreadyShown", "1");
 
     let completedPosts = JSON.parse(
