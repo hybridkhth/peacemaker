@@ -12,8 +12,7 @@
 
     let nationality = localStorage.getItem("nationality");
 
-    // let showWelcomeScreen = !localStorage.getItem("welcomeAlreadyShown");
-    let showWelcomeScreen = false;
+    let showWelcomeScreen = !localStorage.getItem("welcomeAlreadyShown");
     localStorage.setItem("welcomeAlreadyShown", "1");
 
     let completedPosts = JSON.parse(
@@ -100,7 +99,9 @@
         </div>
 
         <!-- Sidebar: User Stats & History -->
-        <SidebarStats {totalContributions} {successfulPosts} />
+        {#if totalContributions > 0 || successfulPosts.length > 0}
+            <SidebarStats {totalContributions} {successfulPosts} />
+        {/if}
     </div>
 {/if}
 
