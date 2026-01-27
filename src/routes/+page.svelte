@@ -13,6 +13,7 @@
     let nationality = localStorage.getItem("nationality");
 
     let showWelcomeScreen = !localStorage.getItem("welcomeAlreadyShown");
+    showWelcomeScreen = false; // hide for the aws verifier
     localStorage.setItem("welcomeAlreadyShown", "1");
 
     let completedPosts = JSON.parse(
@@ -52,6 +53,7 @@
         <div class="col-lg-8">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <button
+                    hidden
                     class="btn btn-dark"
                     data-bs-toggle="modal"
                     data-bs-target="#modal"
