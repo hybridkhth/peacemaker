@@ -13,7 +13,7 @@ export const load = async () => {
         const counter = await pb.collection("counter").getOne("1").catch(() => { });
         memberCount = counter?.khmer + counter?.thai + counter?.others;
         localStorage.setItem("memberCount", memberCount);
-        localStorage.setItem("memberLastRefresh", new Date().toDateString());
+        localStorage.setItem("memberLastRefresh", new Date().toISOString());
     }
     return { memberCount };
 }

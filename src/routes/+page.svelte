@@ -5,9 +5,17 @@
     import PostCard from "$lib/components/PostCard.svelte";
     import SidebarStats from "$lib/components/SidebarStats.svelte";
     import { fade, fly, scale } from "svelte/transition";
+    import { onMount } from "svelte";
 
     export let data;
-    let posts = data.posts;
+    let posts = [];
+
+    onMount(() => {
+        // Add them one by one for staggering, or all at once if delay handles it
+        data.posts.forEach((post, i) => {
+            setTimeout(() => (posts = [...posts, post]), i * 100); // Matches your delay for smooth staggering
+        });
+    });
     let successfulPosts = data.successfulPosts;
 
     let nationality = localStorage.getItem("nationality");
@@ -63,8 +71,11 @@
                 </button>
             </div>
 
-            {#each posts as post (post.id)}
-                <div out:fade>
+            {#each posts as post, i (post.id)}
+                <div
+                    in:fly={{ y: 100, duration: 100, delay: (i + 1) * 500 }}
+                    out:fade
+                >
                     <PostCard
                         {post}
                         {nationality}
