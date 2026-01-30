@@ -48,11 +48,6 @@
                     {#if post.promote}
                         <span class="badge bg-success shadow-sm">Support</span>
                     {/if}
-                    {#if post.priority}
-                        <span class="badge bg-warning text-dark shadow-sm"
-                            >Priority</span
-                        >
-                    {/if}
                 </div>
             </div>
             <button
@@ -92,9 +87,6 @@
         </div>
 
         <div class="flex-grow-1 overflow-auto pe-1" style="max-height: 50vh;">
-            <h6 class="fw-bold text-secondary mb-3 border-bottom pb-2">
-                Response Strategies
-            </h6>
             <div class="p-3 bg-light rounded border position-relative mb-3">
                 <div
                     class="d-flex justify-content-between align-items-start mb-2"

@@ -21,23 +21,23 @@
     async function submitSource(e) {
         e.preventDefault();
         if (!formUrl) return alert("Please provide a source URL");
-
-        try {
-            await pb.collection("source").create({
+        await pb
+            .collection("source")
+            .create({
                 url: formUrl,
-                title: formTitle,
+                title: formTitle.replace(" ", "_"),
                 khmer: formIsKhmer,
                 mature: formIsMature,
-            });
+            })
+            .catch(() => alert("Source already exists"))
+            .then(() =>
+                alert("Your source proposal has been submitted for review."),
+            );
 
-            alert("Your source proposal has been submitted for review.");
-            const modalEl = document.getElementById("proposeSourceModal");
-            const modal = Modal.getInstance(modalEl);
-            modal.hide();
-            resetForm();
-        } catch (err) {
-            alert(err.message);
-        }
+        const modalEl = document.getElementById("proposeSourceModal");
+        const modal = Modal.getInstance(modalEl);
+        modal.hide();
+        resetForm();
     }
 
     const getIcon = (url) => {
@@ -100,15 +100,13 @@
                                         class="mb-0 text-truncate"
                                         style="max-width: 300px;"
                                     >
-                                        {source.title}
+                                        {source.id.replace("text", "")}
                                     </h6>
                                 </div>
                             </div>
                             <div class="d-flex gap-2 align-items-center">
                                 <span class="badge bg-info text-dark"
-                                    >{source.khmer
-                                        ? "Khmer Area"
-                                        : "Thai Area"}</span
+                                    >{source.khmer ? "Khmer" : "Thai"}</span
                                 >
                                 {#if source.mature}
                                     <span class="badge bg-danger">Mature</span>

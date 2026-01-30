@@ -5,6 +5,7 @@
 	import { goto } from "$app/navigation";
 	import MemberCountCelebration from "$lib/components/MemberCountCelebration.svelte";
 	import { onMount } from "svelte";
+	import { registerSW } from "virtual:pwa-register";
 
 	export let data;
 
@@ -12,27 +13,22 @@
 	let oldMemberCount = 0;
 	let newMemberCount = 0;
 
-	onMount(() => {
-		// Check if member count has changed
-		const storedCount = parseInt(
-			localStorage.getItem("lastKnownMemberCount") || "0",
-		);
-		const currentCount = parseInt(data.memberCount);
+	onMount(registerSW);
 
-		if (storedCount > 0 && currentCount > storedCount) {
-			// Member count increased!
-			oldMemberCount = storedCount;
-			newMemberCount = currentCount;
-			showCelebration = true;
-		}
+	// Check if member count has changed
+	const storedCount = parseInt(
+		localStorage.getItem("lastKnownMemberCount") || "0",
+	);
 
-		// Update the stored count
-		localStorage.setItem("lastKnownMemberCount", currentCount.toString());
-	});
-
-	function closeCelebration() {
-		showCelebration = false;
+	if (storedCount > 0 && data.memberCount > storedCount) {
+		// Member count increased!
+		oldMemberCount = storedCount;
+		newMemberCount = data.memberCount;
+		showCelebration = true;
 	}
+
+	// Update the stored count
+	localStorage.setItem("lastKnownMemberCount", data.memberCount);
 
 	// dummy links
 	const socialAccounts = [
@@ -51,7 +47,7 @@
 	<MemberCountCelebration
 		oldCount={oldMemberCount}
 		newCount={newMemberCount}
-		onComplete={closeCelebration}
+		onComplete={() => (showCelebration = false)}
 	/>
 {/if}
 
@@ -67,18 +63,9 @@
 				<a class="nav-link text-secondary" href="/stances">Stances</a>
 			</div>
 		</div>
-		<div class="d-flex gap-2">
-			{#if $user}
-				<button
-					class="btn btn-primary"
-					onclick={() => goto("/delete-profile")}
-				>
-					{$user.name}
-				</button>
-			{:else}
-				<button class="btn btn-primary" onclick={login}>login</button>
-			{/if}
-		</div>
+		<!-- <button class="btn btn-primary" onclick={login}>
+			{$user ? $user.name : "login"}
+		</button> -->
 	</nav>
 
 	<div class="container mt-4 flex-grow-1">

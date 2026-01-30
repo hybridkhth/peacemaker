@@ -6,7 +6,10 @@ export default defineConfig({
 	plugins: [
 		sveltekit(),
 		VitePWA({
-			registerType: 'prompt',
+			registerType: 'autoUpdate',
+			strategies: 'injectManifest',
+			srcDir: 'src',
+			filename: 'sw.js',
 			manifest: {
 				name: 'Peacemaker',
 				short_name: 'Peacemaker',
@@ -28,6 +31,11 @@ export default defineConfig({
 					}
 				]
 			},
+			devOptions: {
+				enabled: true,
+				type: 'module',
+				navigateFallback: 'index.html'
+			}
 		})
 	],
 	server: {

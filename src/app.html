@@ -10,14 +10,16 @@
 </head>
 <script>
 	window.addEventListener('beforeinstallprompt', e => {
+		// so that it doesnt repeatedly add
 		if (window.deferredInstallPrompt)
 			return;
 		window.deferredInstallPrompt = e;
+		// this is all because I cannot use string for onclick in svelte
 		setTimeout(() => {
 			document.querySelector('nav')
 				.insertAdjacentHTML('beforeend',
 					'<button onclick="window.deferredInstallPrompt.prompt()" class="btn btn-primary">Install</button>');
-		}, 2000);
+		}, 3000);
 	});
 </script>
 

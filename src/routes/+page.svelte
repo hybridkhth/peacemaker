@@ -4,20 +4,40 @@
     import ProposePostModal from "$lib/components/ProposePostModal.svelte";
     import PostCard from "$lib/components/PostCard.svelte";
     import { fade, fly, scale } from "svelte/transition";
-    import { onMount } from "svelte";
+    import { subscribeUser, checkSubscription } from "$lib/push";
 
     export let data;
-    let posts = [];
+    let posts = data.posts;
+    let isSubscribed = false;
+    const rejectedNotification = localStorage.getItem("rejectedNotification");
+    const notificationError = localStorage.getItem("notificationError");
 
-    onMount(() => {
-        posts = data.posts;
-    });
-
-    let nationality = localStorage.getItem("nationality");
+    checkSubscription().then((sub) => (isSubscribed = !!sub));
 
     let showWelcomeScreen = !localStorage.getItem("welcomeAlreadyShown");
-    showWelcomeScreen = false; // hide for the aws verifier
-    localStorage.setItem("welcomeAlreadyShown", "1");
+
+    $: if (
+        !isSubscribed &&
+        !notificationError &&
+        !rejectedNotification &&
+        !showWelcomeScreen
+    ) {
+        if (
+            !confirm(
+                "Enable notifications? We will only notify you once a day when there's at least 10 posts",
+            )
+        )
+            localStorage.setItem("rejectedNotification", "true");
+        else {
+            subscribeUser()
+                .then(() => (isSubscribed = true))
+                .catch((err) =>
+                    localStorage.setItem("notificationError", err.message),
+                );
+        }
+    }
+
+    let nationality = localStorage.getItem("nationality");
 
     let completedPosts = JSON.parse(
         localStorage.getItem("completedPosts") || "[]",
@@ -46,6 +66,7 @@
 {#if showWelcomeScreen}
     <WelcomeScreen
         on:complete={() => (
+            localStorage.setItem("welcomeAlreadyShown", "1"),
             (showWelcomeScreen = false),
             (nationality = localStorage.getItem("nationality"))
         )}
@@ -63,13 +84,32 @@
                         {totalContributions} Completed
                     </span>
                 </div>
-                <button
-                    class="btn btn-outline-dark btn-sm shadow-sm"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modal"
-                >
-                    + Propose Target
-                </button>
+                <div class="d-flex gap-2">
+                    {#if !isSubscribed && !notificationError}
+                        <button
+                            class="btn btn-outline-dark btn-sm shadow-sm"
+                            onclick={() => {
+                                subscribeUser()
+                                    .then(() => (isSubscribed = true))
+                                    .catch((err) =>
+                                        localStorage.setItem(
+                                            "notificationError",
+                                            err.message,
+                                        ),
+                                    );
+                            }}
+                        >
+                            Enable Notifications
+                        </button>
+                    {/if}
+                    <button
+                        class="btn btn-outline-dark btn-sm shadow-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modal"
+                    >
+                        + Propose Target
+                    </button>
+                </div>
             </div>
 
             <div class="card-stack-container position-relative">
