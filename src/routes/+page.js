@@ -21,37 +21,27 @@ const decodeUrl = (post) => {
 
 export const load = async () => {
     let posts = JSON.parse(localStorage.getItem("cachedPosts") || "[]");
-    let successfulPosts = JSON.parse(localStorage.getItem("cachedSuccessfulPosts") || "[]");
 
     // ensure we have only the most recent posts
     const sevenDayAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000);
     posts = posts.filter(({ updatedOn }) => new Date(updatedOn) > sevenDayAgo);
-    successfulPosts = successfulPosts.filter(({ updatedOn }) => new Date(updatedOn) > sevenDayAgo);
 
     // refresh every hour
     let lastRefresh = localStorage.getItem("lastRefresh");
     const oneHrAgo = new Date(Date.now() - 3600 * 1000);
     const needRefresh = new Date(lastRefresh) < oneHrAgo;
 
-    if (needRefresh || !posts.length || !successfulPosts.length) {
+    if (needRefresh || !posts.length) {
         // Fetch Active Posts
         posts = await pb.collection('post').getFullList({
-            filter: `updatedOn < '${lastRefresh}' && currentTally < targetTally`,
+            filter: `updatedOn > '${sevenDayAgo.toISOString()}' && currentTally < targetTally`,
             sort: '-updatedOn',
+            expand: 'stance',
         }).catch(() => { });
         posts = posts.map(decodeUrl);
 
-        // Fetch Successful Posts
-        await pb.collection('post').getList(1, 50, {
-            filter: `currentTally >= targetTally`,
-            sort: '-updatedOn'
-        }).then(({ items }) => successfulPosts = items)
-            .catch(() => { });
-        successfulPosts = successfulPosts.map(decodeUrl);
-
         // Cache Data
         localStorage.setItem("cachedPosts", JSON.stringify(posts));
-        localStorage.setItem("cachedSuccessfulPosts", JSON.stringify(successfulPosts));
         localStorage.setItem("lastRefresh", new Date().toISOString());
     }
 
@@ -59,8 +49,19 @@ export const load = async () => {
     const completedPosts = JSON.parse(localStorage.getItem('completedPosts') || '[]');
     posts = posts.filter(({ id }) => !completedPosts.includes(id));
 
-    // make the post.priority (boolean) comes first
-    posts.sort((a, b) => b.priority - a.priority);
+    // Sorting: urgent first, then by remaining tally (smallest first), then by updatedOn (newest first)
+    posts.sort((a, b) => {
+        // 1. Urgent first
+        if (!!b.priority !== !!a.priority) return b.priority ? 1 : -1;
 
-    return { posts, successfulPosts };
+        // 2. Remaining tally (smaller difference first)
+        const diffA = (a.targetTally || 50) - (a.currentTally || 0);
+        const diffB = (b.targetTally || 50) - (b.currentTally || 0);
+        if (diffA !== diffB) return diffA - diffB;
+
+        // 3. UpdatedOn (newest first)
+        return new Date(b.updatedOn) - new Date(a.updatedOn);
+    });
+
+    return { posts };
 }

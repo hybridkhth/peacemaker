@@ -3,7 +3,6 @@
     import WelcomeScreen from "$lib/components/WelcomeScreen.svelte";
     import ProposePostModal from "$lib/components/ProposePostModal.svelte";
     import PostCard from "$lib/components/PostCard.svelte";
-    import SidebarStats from "$lib/components/SidebarStats.svelte";
     import { fade, fly, scale } from "svelte/transition";
     import { onMount } from "svelte";
 
@@ -11,12 +10,8 @@
     let posts = [];
 
     onMount(() => {
-        // Add them one by one for staggering, or all at once if delay handles it
-        data.posts.forEach((post, i) => {
-            setTimeout(() => (posts = [...posts, post]), i * 100); // Matches your delay for smooth staggering
-        });
+        posts = data.posts;
     });
-    let successfulPosts = data.successfulPosts;
 
     let nationality = localStorage.getItem("nationality");
 
@@ -56,65 +51,82 @@
         )}
     />
 {:else}
-    <div class="row">
-        <!-- Main Content: Active Assignments -->
-        <div class="col-lg-8">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="row min-vh-100 align-items-center">
+        <div class="col-lg-6 offset-lg-3">
+            <!-- Header Widget -->
+            <div
+                class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3"
+            >
+                <div>
+                    <h4 class="fw-bold mb-0 text-primary">Mission Control</h4>
+                    <span class="badge bg-success rounded-pill mt-1">
+                        {totalContributions} Completed
+                    </span>
+                </div>
                 <button
-                    hidden
-                    class="btn btn-dark"
+                    class="btn btn-outline-dark btn-sm shadow-sm"
                     data-bs-toggle="modal"
                     data-bs-target="#modal"
-                    onclick={() => proposeModal.reset()}
                 >
-                    Propose New Post
+                    + Propose Target
                 </button>
             </div>
 
-            {#each posts as post, i (post.id)}
-                <div
-                    in:fly={{ y: 100, duration: 100, delay: (i + 1) * 500 }}
-                    out:fade
-                >
-                    <PostCard
-                        {post}
-                        {nationality}
-                        on:done={() => {
-                            // Trigger Animation
-                            triggerCounterAnimation(post.currentTally);
+            <div class="card-stack-container position-relative">
+                {#if posts.length > 0}
+                    {#key posts[0].id}
+                        <div
+                            in:fly={{ x: 300, duration: 400 }}
+                            out:fly={{ x: -300, duration: 400 }}
+                            class="active-card"
+                        >
+                            <PostCard
+                                post={posts[0]}
+                                {nationality}
+                                on:done={() => {
+                                    const post = posts[0];
+                                    // Trigger Animation
+                                    triggerCounterAnimation(post.currentTally);
 
-                            // Create ripple/pulse effect visually if needed, but handled by logic below
-                            pb.send(`/done/${post.id}`, {
-                                method: "POST",
-                            });
-                            // Optimistic update
-                            completedPosts = [...completedPosts, post.id];
-                            localStorage.setItem(
-                                "completedPosts",
-                                JSON.stringify(completedPosts),
-                            );
-                            // Remove from view
-                            posts = posts.filter(({ id }) => id !== post.id);
-                            localStorage.setItem(
-                                "cachedPosts",
-                                JSON.stringify(posts),
-                            );
-                        }}
-                    />
-                </div>
-            {/each}
+                                    // API Call
+                                    pb.send(`/done/${post.id}`, {
+                                        method: "POST",
+                                    });
 
-            {#if posts.length === 0}
-                <div class="text-center py-5 text-muted">
-                    <p>No active assignments at the moment. Good job!</p>
-                </div>
-            {/if}
+                                    // Optimistic update
+                                    completedPosts = [
+                                        ...completedPosts,
+                                        post.id,
+                                    ];
+                                    localStorage.setItem(
+                                        "completedPosts",
+                                        JSON.stringify(completedPosts),
+                                    );
+
+                                    // Remove from view - this triggers the shift
+                                    posts = posts.filter(
+                                        ({ id }) => id !== post.id,
+                                    );
+                                    localStorage.setItem(
+                                        "cachedPosts",
+                                        JSON.stringify(posts),
+                                    );
+                                }}
+                            />
+                        </div>
+                    {/key}
+                {:else}
+                    <div class="text-center py-5" in:fade>
+                        <div class="display-1 mb-3">🎉</div>
+                        <h3 class="fw-bold">All Cleared!</h3>
+                        <p class="text-muted">
+                            You've completed all active missions. Check back
+                            later for more!
+                        </p>
+                    </div>
+                {/if}
+            </div>
         </div>
-
-        <!-- Sidebar: User Stats & History -->
-        {#if totalContributions > 0 || successfulPosts.length > 0}
-            <SidebarStats {totalContributions} {successfulPosts} />
-        {/if}
     </div>
 {/if}
 
@@ -140,6 +152,16 @@
 {/if}
 
 <style>
+    .card-stack-container {
+        min-height: 600px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+    .active-card {
+        width: 100%;
+        filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.1));
+    }
     .counter-overlay {
         position: fixed;
         top: 0;
@@ -149,18 +171,5 @@
         background: rgba(255, 255, 255, 0.95);
         z-index: 9999;
         backdrop-filter: blur(5px);
-    }
-    @keyframes check-pop {
-        0% {
-            transform: scale(0);
-            opacity: 0;
-        }
-        50% {
-            transform: scale(1.2);
-        }
-        100% {
-            transform: scale(1);
-            opacity: 1;
-        }
     }
 </style>
