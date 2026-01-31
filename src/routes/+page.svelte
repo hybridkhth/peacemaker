@@ -8,7 +8,7 @@
 
     export let data;
     let posts = data.posts;
-    let isSubscribed = false;
+    let isSubscribed = true;
     const rejectedNotification = localStorage.getItem("rejectedNotification");
     const notificationError = localStorage.getItem("notificationError");
 
