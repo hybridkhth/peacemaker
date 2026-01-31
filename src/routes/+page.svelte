@@ -79,7 +79,6 @@
                 class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3"
             >
                 <div>
-                    <h4 class="fw-bold mb-0 text-primary">Mission Control</h4>
                     <span class="badge bg-success rounded-pill mt-1">
                         {totalContributions} Completed
                     </span>
@@ -103,7 +102,7 @@
                         </button>
                     {/if}
                     <button
-                        class="btn btn-outline-dark btn-sm shadow-sm"
+                        class="btn btn-primary"
                         data-bs-toggle="modal"
                         data-bs-target="#modal"
                     >
