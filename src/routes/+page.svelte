@@ -28,13 +28,12 @@
             )
         )
             localStorage.setItem("rejectedNotification", "true");
-        else {
+        else
             subscribeUser()
                 .then(() => (isSubscribed = true))
                 .catch((err) =>
                     localStorage.setItem("notificationError", err.message),
                 );
-        }
     }
 
     let nationality = localStorage.getItem("nationality");

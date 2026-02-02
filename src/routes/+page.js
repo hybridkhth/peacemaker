@@ -48,6 +48,15 @@ export const load = async () => {
     // Always filter completed posts based on local user state
     const completedPosts = JSON.parse(localStorage.getItem('completedPosts') || '[]');
     posts = posts.filter(({ id }) => !completedPosts.includes(id));
+    // filter the post that had nothing for me to say
+    const nationality = localStorage.getItem('nationality');
+    posts = posts.filter(post => {
+        const stance = post.expand.stance;
+        if (nationality === 'khmer')
+            return stance.kh_kh || stance.kh_th;
+        else
+            return stance.th_th || stance.th_kh;
+    });
 
     // Sorting: urgent first, then by remaining tally (smallest first), then by updatedOn (newest first)
     posts.sort((a, b) => {

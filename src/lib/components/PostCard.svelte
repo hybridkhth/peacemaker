@@ -33,11 +33,10 @@
             <div class="flex-grow-1">
                 <a
                     href={post.url}
-                    class="text-decoration-none {post.priority
+                    class="btn-link {post.priority
                         ? 'text-danger fw-bold'
-                        : 'text-dark'} fs-4"
+                        : ''} fs-4"
                     target="_blank"
-                    rel="noopener noreferrer"
                 >
                     {post.expand.stance.id.replace(/_/g, " ")}
                 </a>
@@ -46,7 +45,7 @@
                         <span class="badge bg-danger shadow-sm">Report</span>
                     {/if}
                     {#if post.promote}
-                        <span class="badge bg-success shadow-sm">Support</span>
+                        <span class="badge bg-success shadow-sm">Promote</span>
                     {/if}
                 </div>
             </div>
@@ -56,7 +55,7 @@
                     : 'btn-success'} btn-lg pulse-btn fw-bold px-4 rounded-pill"
                 onclick={() => dispatch("done")}
             >
-                DONE ✓
+                done
             </button>
         </div>
 
