@@ -15,6 +15,7 @@
     checkSubscription().then((sub) => (isSubscribed = !!sub));
 
     let showWelcomeScreen = !localStorage.getItem("welcomeAlreadyShown");
+    let showDonationPopup = !localStorage.getItem("donationDismissed");
 
     $: if (
         !isSubscribed &&
@@ -71,6 +72,34 @@
         )}
     />
 {:else}
+    {#if showDonationPopup}
+        <div
+            class="donation-popup bg-primary text-white p-3 shadow-lg"
+            in:fly={{ y: 50, duration: 500 }}
+            out:fade
+        >
+            <div
+                class="container d-flex justify-content-between align-items-center"
+            >
+                <span class="fw-bold">Help fund our mission</span>
+                <div class="d-flex gap-2">
+                    <a href="/donate" class="btn btn-light btn-sm fw-bold px-3"
+                        >Donate Now</a
+                    >
+                    <button
+                        class="btn btn-link text-white text-decoration-none btn-sm px-2"
+                        onclick={() => {
+                            localStorage.setItem("donationDismissed", "true");
+                            showDonationPopup = false;
+                        }}
+                    >
+                        ✕
+                    </button>
+                </div>
+            </div>
+        </div>
+    {/if}
+
     <div class="row min-vh-100 align-items-center">
         <div class="col-lg-6 offset-lg-3">
             <!-- Header Widget -->
@@ -209,5 +238,12 @@
         background: rgba(255, 255, 255, 0.95);
         z-index: 9999;
         backdrop-filter: blur(5px);
+    }
+    .donation-popup {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        z-index: 1050;
     }
 </style>
