@@ -16,15 +16,13 @@
             })
             .then(() => {
                 alert("Your post will be reviewed by our core team");
-                const modalEl = document.getElementById(id);
-                const modal = Modal.getInstance(modalEl);
-                modal.hide();
-                formUrl = "";
+                window.location.reload();
             })
             .catch((err) => {
                 if (err.message == "Failed to create record.")
                     alert("This post already exists.");
                 else alert(err.message);
+                window.location.reload();
             });
     };
 </script>
