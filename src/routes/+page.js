@@ -19,7 +19,8 @@ const decodeUrl = (post) => {
     return post;
 };
 
-export const load = async () => {
+export const load = async ({ url }) => {
+    const priorityFetch = url.searchParams.has('priority');
     let posts = JSON.parse(localStorage.getItem("cachedPosts") || "[]");
 
     // ensure we have only the most recent posts
@@ -31,7 +32,7 @@ export const load = async () => {
     const oneHrAgo = new Date(Date.now() - 3600 * 1000);
     const needRefresh = new Date(lastRefresh) < oneHrAgo;
 
-    if (needRefresh || !posts.length) {
+    if (needRefresh || !posts.length || priorityFetch) {
         // Fetch Active Posts
         posts = await pb.collection('post').getFullList({
             filter: `updatedOn > '${sevenDayAgo.toISOString()}' && currentTally < targetTally`,
