@@ -53,7 +53,7 @@ export const load = async ({ url }) => {
     const nationality = localStorage.getItem('nationality');
     posts = posts.filter(post => {
         const stance = post.expand.stance;
-        if (nationality === 'khmer')
+        if (nationality === 'kh')
             return stance.kh_kh || stance.kh_th;
         else
             return stance.th_th || stance.th_kh;

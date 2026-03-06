@@ -61,13 +61,13 @@
                 <div class="d-grid gap-3 d-sm-flex justify-content-center mb-5">
                     <button
                         class="btn btn-outline-dark btn-lg px-5 py-3 btn-identity"
-                        onclick={() => selectNationality("khmer")}
+                        onclick={() => selectNationality("kh")}
                     >
                         🇰🇭 KHMER
                     </button>
                     <button
                         class="btn btn-outline-dark btn-lg px-5 py-3 btn-identity"
-                        onclick={() => selectNationality("thai")}
+                        onclick={() => selectNationality("th")}
                     >
                         🇹🇭 THAI
                     </button>

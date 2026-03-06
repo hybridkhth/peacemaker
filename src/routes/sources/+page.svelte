@@ -106,7 +106,7 @@
                             </div>
                             <div class="d-flex gap-2 align-items-center">
                                 <span class="badge bg-info text-dark"
-                                    >{source.khmer ? "Khmer" : "Thai"}</span
+                                    >{source.khmer ? "kh" : "th"}</span
                                 >
                                 {#if source.mature}
                                     <span class="badge bg-danger">Mature</span>

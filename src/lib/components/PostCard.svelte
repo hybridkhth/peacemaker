@@ -3,6 +3,18 @@
     export let post;
     export let nationality;
 
+    const isX = post.url.includes("x.com");
+    let toKh, toTh, xURL;
+    if (post.needs.includes(nationality + "_kh"))
+        toKh = post.expand.stance[nationality + "_kh" + (isX ? "_x" : "")];
+    if (post.needs.includes(nationality + "_th"))
+        toTh = post.expand.stance[nationality + "_th" + (isX ? "_x" : "")];
+    if (isX) {
+        // construct the url so that it's already pasted
+        const postId = new URL(post.url).pathname.split("/").pop();
+        xURL = `https://x.com/intent/post?in_reply_to=${postId}&text=${encodeURIComponent(toKh || toTh)}`;
+    }
+
     const dispatch = createEventDispatcher();
 
     const copyToClipboard = (e, text) =>
@@ -32,7 +44,7 @@
         <div class="d-flex justify-content-between align-items-start mb-3">
             <div class="flex-grow-1">
                 <a
-                    href={post.url}
+                    href={xURL || post.url}
                     class="btn-link {post.priority
                         ? 'text-danger fw-bold'
                         : ''} fs-4"
@@ -64,7 +76,7 @@
             <div class="d-flex justify-content-between small mb-1 fw-bold">
                 <span class="text-secondary">Progress</span>
                 <span class="text-primary"
-                    >{post.currentTally || 0} / {post.targetTally || 50}</span
+                    >{post.currentTally} / {post.targetTally}</span
                 >
             </div>
             <div class="progress" style="height: 12px; border-radius: 6px;">
@@ -75,65 +87,54 @@
                     role="progressbar"
                     style="width: {Math.min(
                         100,
-                        ((post.currentTally || 0) / (post.targetTally || 50)) *
-                            100,
+                        (post.currentTally / post.targetTally) * 100,
                     )}%"
-                    aria-valuenow={post.currentTally || 0}
+                    aria-valuenow={post.currentTally}
                     aria-valuemin="0"
-                    aria-valuemax={post.targetTally || 50}
+                    aria-valuemax={post.targetTally}
                 ></div>
             </div>
         </div>
 
         <div class="flex-grow-1 overflow-auto pe-1" style="max-height: 50vh;">
-            <div class="p-3 bg-light rounded border position-relative mb-3">
-                <div
-                    class="d-flex justify-content-between align-items-start mb-2"
-                >
-                    <span class="small fw-bold text-secondary"
-                        >What to say to Cambodians</span
+            {#if toKh}
+                <div class="p-3 bg-light rounded border position-relative mb-3">
+                    <div
+                        class="d-flex justify-content-between align-items-start mb-2"
                     >
-                    <button
-                        class="btn btn-sm btn-link p-0 text-decoration-none text-muted"
-                        onclick={(e) =>
-                            copyToClipboard(
-                                e,
-                                nationality == "khmer"
-                                    ? post.expand.stance.kh_kh
-                                    : post.expand.stance.th_kh,
-                            )}>Copy</button
+                        <span class="small fw-bold text-secondary"
+                            >What to say to Cambodians</span
+                        >
+                        <button
+                            class="btn btn-sm btn-link p-0 text-decoration-none text-muted"
+                            onclick={(e) => copyToClipboard(e, toKh)}
+                            >Copy</button
+                        >
+                    </div>
+                    <div class="small">
+                        {toKh}
+                    </div>
+                </div>
+            {/if}
+            {#if toTh}
+                <div class="p-3 bg-light rounded border position-relative mb-3">
+                    <div
+                        class="d-flex justify-content-between align-items-start mb-2"
                     >
+                        <span class="small fw-bold text-secondary"
+                            >What to say to Thais</span
+                        >
+                        <button
+                            class="btn btn-sm btn-link p-0 text-decoration-none text-muted"
+                            onclick={(e) => copyToClipboard(e, toTh)}
+                            >Copy</button
+                        >
+                    </div>
+                    <div class="small">
+                        {toTh}
+                    </div>
                 </div>
-                <div class="small">
-                    {nationality == "khmer"
-                        ? post.expand.stance.kh_kh
-                        : post.expand.stance.th_kh}
-                </div>
-            </div>
-            <div class="p-3 bg-light rounded border position-relative mb-3">
-                <div
-                    class="d-flex justify-content-between align-items-start mb-2"
-                >
-                    <span class="small fw-bold text-secondary"
-                        >What to say to Thais</span
-                    >
-                    <button
-                        class="btn btn-sm btn-link p-0 text-decoration-none text-muted"
-                        onclick={(e) =>
-                            copyToClipboard(
-                                e,
-                                nationality == "khmer"
-                                    ? post.expand.stance.kh_th
-                                    : post.expand.stance.th_th,
-                            )}>Copy</button
-                    >
-                </div>
-                <div class="small">
-                    {nationality == "khmer"
-                        ? post.expand.stance.kh_th
-                        : post.expand.stance.th_th}
-                </div>
-            </div>
+            {/if}
         </div>
     </div>
 </div>
