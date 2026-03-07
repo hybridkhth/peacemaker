@@ -46,7 +46,8 @@ export const load = async ({ url }) => {
         }).catch(() => ([]));
 
         // Cache Data
-        localStorage.setItem("cachedReviews", JSON.stringify({ posts, stances }));
+        localStorage.setItem("cachedReviews", JSON.stringify(posts));
+        localStorage.setItem("cachedStances", JSON.stringify(stances));
         localStorage.setItem("lastReviewsRefresh", new Date().toISOString());
     }
 

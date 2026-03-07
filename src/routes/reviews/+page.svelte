@@ -88,22 +88,20 @@
 <h2 class="fw-bold mb-3">Post Reviews 🔬</h2>
 
 {#if !$user}
-    <button class="button button-primary" onclick={login}>login</button>
+    <button class="btn btn-primary" onclick={login}>login</button>
 {/if}
 
 {#each posts as post (post.id)}
     <div class="card card-body mb-3">
         <!-- Post Info -->
-        <div class="mb-3 border-bottom pb-3">
-            <a
-                href={post.url}
-                target="_blank"
-                class="text-break fw-semibold text-decoration-none"
-            >
-                {post.content.slice(0, 100)}...
-                <span class="ms-1 small">↗</span>
-            </a>
-        </div>
+        <details>
+            <summary>
+                {(post.content || "").slice(0, 150)}
+            </summary>
+            <p>
+                {post.content.slice(150)}
+            </p>
+        </details>
 
         <!-- Actions -->
         <div class="row g-2 align-items-center col-md-7">
@@ -141,7 +139,6 @@
                     </select>
                     <button
                         class="btn btn-outline-dark"
-                        type="button"
                         data-bs-toggle="modal"
                         data-bs-target="#proposeStanceModal"
                         onclick={() => (activePostForStance = post)}
@@ -153,6 +150,10 @@
             <div
                 class="col-md-5 text-md-end mt-3 mt-md-0 d-flex align-items-end h-100 justify-content-end gap-2"
             >
+                <a
+                    class="btn btn-primary px-4 shadow-sm fw-bold"
+                    href={post.url}>↗️</a
+                >
                 <button
                     class="btn btn-danger px-4 shadow-sm fw-bold"
                     onclick={() => handleReject(post)}>x</button
@@ -247,7 +248,6 @@
             <div class="modal-header bg-light">
                 <h5 class="modal-title fw-bold">Create New Strategy 🧠</h5>
                 <button
-                    type="button"
                     class="btn-close"
                     data-bs-dismiss="modal"
                     aria-label="Close"
@@ -266,84 +266,81 @@
                     />
                 </div>
 
-                <div class="row g-3">
-                    <!-- Domestic -->
-                    <div class="col-md-6">
-                        <TwitterTextarea
-                            id="kh_kh"
-                            bind:value={formKhKh}
-                            rows={3}
-                            placeholder="KH - KH"
-                        />
-                        {#if formKhKh.length > 0}
-                            <div
-                                class="form-text small mt-1 text-end"
-                                class:text-danger={formKhKh.length > 280}
-                                class:fw-bold={formKhKh.length > 280}
-                            >
-                                {formKhKh.length} / 280
-                            </div>
-                        {/if}
-                    </div>
-                    <div class="col-md-6">
-                        <TwitterTextarea
-                            id="th_th"
-                            bind:value={formThTh}
-                            rows={3}
-                            placeholder="TH - TH"
-                        />
-                        {#if formThTh.length > 0}
-                            <div
-                                class="form-text small mt-1 text-end"
-                                class:text-danger={formThTh.length > 280}
-                                class:fw-bold={formThTh.length > 280}
-                            >
-                                {formThTh.length} / 280
-                            </div>
-                        {/if}
-                    </div>
+                <!-- Domestic -->
+                <div class="col-md-6">
+                    <TwitterTextarea
+                        id="kh_kh"
+                        bind:value={formKhKh}
+                        rows={3}
+                        placeholder="KH - KH"
+                    />
+                    {#if formKhKh.length > 0}
+                        <div
+                            class="form-text small mt-1 text-end"
+                            class:text-danger={formKhKh.length > 280}
+                            class:fw-bold={formKhKh.length > 280}
+                        >
+                            {formKhKh.length} / 280
+                        </div>
+                    {/if}
+                </div>
+                <div class="col-md-6">
+                    <TwitterTextarea
+                        id="th_th"
+                        bind:value={formThTh}
+                        rows={3}
+                        placeholder="TH - TH"
+                    />
+                    {#if formThTh.length > 0}
+                        <div
+                            class="form-text small mt-1 text-end"
+                            class:text-danger={formThTh.length > 280}
+                            class:fw-bold={formThTh.length > 280}
+                        >
+                            {formThTh.length} / 280
+                        </div>
+                    {/if}
+                </div>
 
-                    <!-- Cross-border -->
-                    <div class="col-md-6">
-                        <TwitterTextarea
-                            id="kh_th"
-                            bind:value={formKhTh}
-                            rows={3}
-                            placeholder="KH - TH"
-                        />
-                        {#if formKhTh.length > 0}
-                            <div
-                                class="form-text small mt-1 text-end"
-                                class:text-danger={formKhTh.length > 280}
-                                class:fw-bold={formKhTh.length > 280}
-                            >
-                                {formKhTh.length} / 280
-                            </div>
-                        {/if}
-                    </div>
-                    <div class="col-md-6">
-                        <TwitterTextarea
-                            id="th_kh"
-                            bind:value={formThKh}
-                            rows={3}
-                            placeholder="TH - KH"
-                        />
-                        {#if formThKh.length > 0}
-                            <div
-                                class="form-text small mt-1 text-end"
-                                class:text-danger={formThKh.length > 280}
-                                class:fw-bold={formThKh.length > 280}
-                            >
-                                {formThKh.length} / 280
-                            </div>
-                        {/if}
-                    </div>
+                <!-- Cross-border -->
+                <div class="col-md-6">
+                    <TwitterTextarea
+                        id="kh_th"
+                        bind:value={formKhTh}
+                        rows={3}
+                        placeholder="KH - TH"
+                    />
+                    {#if formKhTh.length > 0}
+                        <div
+                            class="form-text small mt-1 text-end"
+                            class:text-danger={formKhTh.length > 280}
+                            class:fw-bold={formKhTh.length > 280}
+                        >
+                            {formKhTh.length} / 280
+                        </div>
+                    {/if}
+                </div>
+                <div class="col-md-6">
+                    <TwitterTextarea
+                        id="th_kh"
+                        bind:value={formThKh}
+                        rows={3}
+                        placeholder="TH - KH"
+                    />
+                    {#if formThKh.length > 0}
+                        <div
+                            class="form-text small mt-1 text-end"
+                            class:text-danger={formThKh.length > 280}
+                            class:fw-bold={formThKh.length > 280}
+                        >
+                            {formThKh.length} / 280
+                        </div>
+                    {/if}
                 </div>
             </div>
 
             <div class="modal-footer bg-light">
                 <button
-                    type="button"
                     class="btn btn-outline-secondary px-4"
                     data-bs-dismiss="modal">Cancel</button
                 >

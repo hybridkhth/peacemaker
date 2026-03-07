@@ -227,7 +227,6 @@
 
             <div class="modal-footer bg-light">
                 <button
-                    type="button"
                     class="btn btn-outline-secondary px-4"
                     data-bs-dismiss="modal">Cancel</button
                 >

@@ -81,7 +81,6 @@
                 </span>
                 <button
                     class="btn btn-sm btn-outline-secondary d-md-none"
-                    type="button"
                     onclick={() =>
                         isExpanded ? collapseResponses() : expandResponses()}
                 >

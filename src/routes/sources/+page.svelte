@@ -138,7 +138,6 @@
             <div class="modal-header bg-light">
                 <h5 class="modal-title fw-bold">Propose Intel Source 📡</h5>
                 <button
-                    type="button"
                     class="btn-close"
                     data-bs-dismiss="modal"
                     aria-label="Close"
@@ -201,7 +200,6 @@
             </div>
             <div class="modal-footer bg-light">
                 <button
-                    type="button"
                     class="btn btn-outline-secondary"
                     data-bs-dismiss="modal">Cancel</button
                 >
