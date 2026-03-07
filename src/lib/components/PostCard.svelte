@@ -4,11 +4,27 @@
     export let nationality;
 
     const isX = post.url.includes("x.com");
-    let toKh, toTh, xURL;
-    if (post.needs.includes(nationality + "_kh"))
-        toKh = post.expand.stance[nationality + "_kh" + (isX ? "_x" : "")];
-    if (post.needs.includes(nationality + "_th"))
-        toTh = post.expand.stance[nationality + "_th" + (isX ? "_x" : "")];
+
+    const truncateForX = (text) => {
+        if (!text || text.length <= 280) return text;
+        const sliced = text.slice(0, 280);
+        const lastPeriod = sliced.lastIndexOf(".");
+        return lastPeriod > 0 ? sliced.slice(0, lastPeriod + 1) : sliced;
+    };
+
+    let toKh = post.expand.stance[nationality + "_kh"];
+    let toTh = post.expand.stance[nationality + "_th"];
+    let xURL;
+    if (post.needs?.includes(nationality + "_kh"))
+        if (isX && post.expand.stance[nationality + "_kh_x"])
+            toKh = post.expand.stance[nationality + "_kh_x"];
+        else if (isX && !post.expand.stance[nationality + "_kh_x"])
+            toKh = truncateForX(post.expand.stance[nationality + "_kh"]);
+    if (post.needs?.includes(nationality + "_th"))
+        if (isX && post.expand.stance[nationality + "_th_x"])
+            toTh = post.expand.stance[nationality + "_th_x"];
+        else if (isX && !post.expand.stance[nationality + "_th_x"])
+            toTh = truncateForX(post.expand.stance[nationality + "_th"]);
     if (isX) {
         // construct the url so that it's already pasted
         const postId = new URL(post.url).pathname.split("/").pop();

@@ -1,6 +1,5 @@
 <script>
     import { pb } from "$lib/pocketbase";
-    import { Modal } from "bootstrap";
 
     export let id = "modal";
 

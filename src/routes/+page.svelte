@@ -61,6 +61,11 @@
 
     // Calculate User Stats
     $: totalContributions = completedPosts.length;
+
+    const updateCache = () => {
+        localStorage.setItem("cachedPosts", JSON.stringify(posts));
+        localStorage.setItem("completedPosts", JSON.stringify(completedPosts));
+    };
 </script>
 
 {#if showWelcomeScreen}
@@ -71,131 +76,109 @@
             (nationality = localStorage.getItem("nationality"))
         )}
     />
-{:else}
-    {#if showDonationPopup}
+{/if}
+{#if showDonationPopup}
+    <div
+        class="donation-popup bg-primary text-white p-3 shadow-lg"
+        in:fly={{ y: 50, duration: 500 }}
+        out:fade
+    >
         <div
-            class="donation-popup bg-primary text-white p-3 shadow-lg"
-            in:fly={{ y: 50, duration: 500 }}
-            out:fade
+            class="container d-flex justify-content-between align-items-center"
         >
-            <div
-                class="container d-flex justify-content-between align-items-center"
-            >
-                <span class="fw-bold">Help fund our mission</span>
-                <div class="d-flex gap-2">
-                    <a href="/donate" class="btn btn-light btn-sm fw-bold px-3"
-                        >Donate Now</a
-                    >
-                    <button
-                        class="btn btn-link text-white text-decoration-none btn-sm px-2"
-                        onclick={() => {
-                            localStorage.setItem("donationDismissed", "true");
-                            showDonationPopup = false;
-                        }}
-                    >
-                        ✕
-                    </button>
-                </div>
-            </div>
-        </div>
-    {/if}
-
-    <div class="row min-vh-100 align-items-center">
-        <div class="col-lg-6 offset-lg-3">
-            <!-- Header Widget -->
-            <div
-                class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3"
-            >
-                <div>
-                    <span class="badge bg-success rounded-pill mt-1">
-                        {totalContributions} Completed
-                    </span>
-                </div>
-                <div class="d-flex gap-2">
-                    {#if !isSubscribed && !notificationError}
-                        <button
-                            class="btn btn-outline-dark btn-sm shadow-sm"
-                            onclick={() => {
-                                subscribeUser()
-                                    .then(() => (isSubscribed = true))
-                                    .catch((err) =>
-                                        localStorage.setItem(
-                                            "notificationError",
-                                            err.message,
-                                        ),
-                                    );
-                            }}
-                        >
-                            Enable Notifications
-                        </button>
-                    {/if}
-                    <button
-                        class="btn btn-primary"
-                        data-bs-toggle="modal"
-                        data-bs-target="#modal"
-                    >
-                        + Propose Target
-                    </button>
-                </div>
-            </div>
-
-            <div class="card-stack-container position-relative">
-                {#if posts.length > 0}
-                    {#key posts[0].id}
-                        <div
-                            in:fly={{ x: 300, duration: 400 }}
-                            out:fly={{ x: -300, duration: 400 }}
-                            class="active-card"
-                        >
-                            <PostCard
-                                post={posts[0]}
-                                {nationality}
-                                on:done={() => {
-                                    const post = posts[0];
-                                    // Trigger Animation
-                                    triggerCounterAnimation(post.currentTally);
-
-                                    // API Call
-                                    pb.send(`/done/${post.id}`, {
-                                        method: "POST",
-                                    });
-
-                                    // Optimistic update
-                                    completedPosts = [
-                                        ...completedPosts,
-                                        post.id,
-                                    ];
-                                    localStorage.setItem(
-                                        "completedPosts",
-                                        JSON.stringify(completedPosts),
-                                    );
-
-                                    // Remove from view - this triggers the shift
-                                    posts = posts.filter(
-                                        ({ id }) => id !== post.id,
-                                    );
-                                    localStorage.setItem(
-                                        "cachedPosts",
-                                        JSON.stringify(posts),
-                                    );
-                                }}
-                            />
-                        </div>
-                    {/key}
-                {:else}
-                    <div class="text-center py-5" in:fade>
-                        <div class="display-1 mb-3">🎉</div>
-                        <h3 class="fw-bold">All Cleared!</h3>
-                        <p class="text-muted">
-                            You've completed all active missions. Check back
-                            later for more!
-                        </p>
-                    </div>
-                {/if}
+            <span class="fw-bold">Help fund our mission</span>
+            <div class="d-flex gap-2">
+                <a href="/donate" class="btn btn-light btn-sm fw-bold px-3"
+                    >Donate Now</a
+                >
+                <button
+                    class="btn btn-link text-white text-decoration-none btn-sm px-2"
+                    onclick={() => {
+                        localStorage.setItem("donationDismissed", "true");
+                        showDonationPopup = false;
+                    }}
+                >
+                    ✕
+                </button>
             </div>
         </div>
     </div>
 {/if}
+<!-- Header Widget -->
+<div
+    class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3"
+>
+    <div>
+        <span class="badge bg-success rounded-pill mt-1">
+            {totalContributions} Completed
+        </span>
+    </div>
+    <div class="d-flex gap-2">
+        {#if !isSubscribed && !notificationError}
+            <button
+                class="btn btn-outline-dark btn-sm shadow-sm"
+                onclick={() => {
+                    subscribeUser()
+                        .then(() => (isSubscribed = true))
+                        .catch((err) =>
+                            localStorage.setItem(
+                                "notificationError",
+                                err.message,
+                            ),
+                        );
+                }}
+            >
+                Enable Notifications
+            </button>
+        {/if}
+        <button
+            class="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#modal"
+        >
+            + Propose Target
+        </button>
+    </div>
+</div>
+
+<div class="card-stack-container position-relative">
+    {#if posts.length > 0}
+        {#key posts[0].id}
+            <div
+                in:fly={{ x: 300, duration: 400 }}
+                out:fly={{ x: -300, duration: 400 }}
+                class="active-card"
+            >
+                <PostCard
+                    post={posts[0]}
+                    {nationality}
+                    on:done={() => {
+                        const post = posts[0];
+                        // Trigger Animation
+                        triggerCounterAnimation(post.currentTally);
+
+                        // API Call
+                        pb.send(`/done/${post.id}`, {
+                            method: "POST",
+                        });
+                        completedPosts = [...completedPosts, post.id];
+                        posts = posts.filter(({ id }) => id !== post.id);
+
+                        updateCache();
+                    }}
+                />
+            </div>
+        {/key}
+    {:else}
+        <div class="text-center py-5" in:fade>
+            <div class="display-1 mb-3">🎉</div>
+            <h3 class="fw-bold">All Cleared!</h3>
+            <p class="text-muted">
+                You've completed all active missions. Check back later for more!
+            </p>
+        </div>
+    {/if}
+</div>
 
 <!-- Modal -->
 <ProposePostModal bind:this={proposeModal} {nationality} />
@@ -212,7 +195,7 @@
                 class="display-1 fw-bold text-success"
                 style="font-size: 6rem; text-shadow: 0 4px 20px rgba(25, 135, 84, 0.3);"
             >
-                {overlayTally.toLocaleString()}
+                {overlayTally}
             </div>
         </div>
     </div>

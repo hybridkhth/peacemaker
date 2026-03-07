@@ -51,6 +51,7 @@ export const load = async ({ url }) => {
     posts = posts.filter(({ id }) => !completedPosts.includes(id));
     // filter the post that had nothing for me to say
     const nationality = localStorage.getItem('nationality');
+
     posts = posts.filter(post => {
         const stance = post.expand.stance;
         if (nationality === 'kh')

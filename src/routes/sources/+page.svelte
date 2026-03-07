@@ -1,7 +1,6 @@
 <script>
     import { fade, fly } from "svelte/transition";
     import { pb } from "$lib/pocketbase";
-    import { Modal } from "bootstrap";
 
     export let data;
     const { sources } = data;
@@ -34,10 +33,7 @@
                 alert("Your source proposal has been submitted for review."),
             );
 
-        const modalEl = document.getElementById("proposeSourceModal");
-        const modal = Modal.getInstance(modalEl);
-        modal.hide();
-        resetForm();
+        window.location.reload();
     }
 
     const getIcon = (url) => {

@@ -53,7 +53,7 @@
 
         <div class="count-display mb-4">
             <div class="display-1 fw-bold text-success count-number">
-                {displayCount.toLocaleString()}
+                {displayCount}
             </div>
             <div class="text-muted small">Peacemakers</div>
         </div>
@@ -61,7 +61,7 @@
         {#if showCelebration}
             <div class="celebration" in:scale={{ start: 0, duration: 400 }}>
                 <div class="badge bg-success fs-5 px-4 py-2">
-                    +{(newCount - oldCount).toLocaleString()} New Members!
+                    +{newCount - oldCount} New Members!
                 </div>
             </div>
         {/if}

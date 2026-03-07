@@ -1,10 +1,10 @@
 <script>
     import { fly } from "svelte/transition";
     import { pb } from "$lib/pocketbase";
-    import { Modal } from "bootstrap";
     import StanceCard from "$lib/components/StanceCard.svelte";
+    import TwitterTextarea from "$lib/components/TwitterTextarea.svelte";
     export let data;
-    $: ({ stances = [] } = data || {});
+    let { stances = [] } = data;
 
     // Propose Stance Modal
     let formId = "";
@@ -51,10 +51,7 @@
             });
 
         alert("Your stance proposal will be reviewed by the core team");
-        const modalEl = document.getElementById("proposeStanceModal");
-        const modal = Modal.getInstance(modalEl);
-        modal.hide();
-        resetForm();
+        window.location.reload();
     }
 </script>
 
@@ -141,25 +138,41 @@
                         <label for="kh_kh" class="form-label small fw-bold">
                             🇰🇭 Cambodian → Cambodian
                         </label>
-                        <textarea
-                            class="form-control"
+                        <TwitterTextarea
                             id="kh_kh"
                             bind:value={formKhKh}
-                            rows="3"
+                            rows={3}
                             placeholder="Internal message..."
-                        ></textarea>
+                        />
+                        {#if formKhKh.length > 0}
+                            <div
+                                class="form-text small mt-1 text-end"
+                                class:text-danger={formKhKh.length > 280}
+                                class:fw-bold={formKhKh.length > 280}
+                            >
+                                {formKhKh.length} / 280
+                            </div>
+                        {/if}
                     </div>
                     <div class="col-md-6">
                         <label for="th_th" class="form-label small fw-bold">
                             🇹🇭 Thai → Thai
                         </label>
-                        <textarea
-                            class="form-control"
+                        <TwitterTextarea
                             id="th_th"
                             bind:value={formThTh}
-                            rows="3"
+                            rows={3}
                             placeholder="Internal message..."
-                        ></textarea>
+                        />
+                        {#if formThTh.length > 0}
+                            <div
+                                class="form-text small mt-1 text-end"
+                                class:text-danger={formThTh.length > 280}
+                                class:fw-bold={formThTh.length > 280}
+                            >
+                                {formThTh.length} / 280
+                            </div>
+                        {/if}
                     </div>
 
                     <!-- Cross-border -->
@@ -170,13 +183,21 @@
                         >
                             🇰🇭 Cambodian → Thai
                         </label>
-                        <textarea
-                            class="form-control"
+                        <TwitterTextarea
                             id="kh_th"
                             bind:value={formKhTh}
-                            rows="3"
+                            rows={3}
                             placeholder="Diplomatic response..."
-                        ></textarea>
+                        />
+                        {#if formKhTh.length > 0}
+                            <div
+                                class="form-text small mt-1 text-end"
+                                class:text-danger={formKhTh.length > 280}
+                                class:fw-bold={formKhTh.length > 280}
+                            >
+                                {formKhTh.length} / 280
+                            </div>
+                        {/if}
                     </div>
                     <div class="col-md-6">
                         <label
@@ -185,13 +206,21 @@
                         >
                             🇹🇭 Thai → Cambodian
                         </label>
-                        <textarea
-                            class="form-control"
+                        <TwitterTextarea
                             id="th_kh"
                             bind:value={formThKh}
-                            rows="3"
+                            rows={3}
                             placeholder="Diplomatic response..."
-                        ></textarea>
+                        />
+                        {#if formThKh.length > 0}
+                            <div
+                                class="form-text small mt-1 text-end"
+                                class:text-danger={formThKh.length > 280}
+                                class:fw-bold={formThKh.length > 280}
+                            >
+                                {formThKh.length} / 280
+                            </div>
+                        {/if}
                     </div>
                 </div>
             </div>

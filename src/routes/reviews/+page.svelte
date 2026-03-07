@@ -1,0 +1,356 @@
+<script>
+    import { pb, user, login } from "$lib/pocketbase";
+    import { fly } from "svelte/transition";
+    import TwitterTextarea from "$lib/components/TwitterTextarea.svelte";
+
+    export let data;
+    let { posts, stances } = data;
+
+    function updateCache() {
+        localStorage.setItem("cachedReviews", JSON.stringify(posts));
+        localStorage.setItem("cachedStances", JSON.stringify(stances));
+    }
+
+    // For inline stance creation
+    let formId = "";
+    let formKhKh = "";
+    let formKhTh = "";
+    let formThKh = "";
+    let formThTh = "";
+    let activePostForStance = null; // Store which post triggered the "Create Stance"
+
+    async function submitStance() {
+        if (!formId) return alert("Please provide a stance title");
+        const stanceId = formId.toLowerCase().replace(/\s+/g, "_");
+        const idPattern = /^[a-z0-9_]+$/;
+        if (!idPattern.test(stanceId))
+            return alert(
+                "Stance title can only contain letters, numbers, and spaces.",
+            );
+
+        const newStance = await pb.collection("stance").create({
+            id: stanceId,
+            kh_kh: formKhKh,
+            kh_th: formKhTh,
+            th_kh: formThKh,
+            th_th: formThTh,
+            approved: true, // Auto approve since it's created by a reviewer
+        });
+
+        stances = [newStance, ...stances];
+        updateCache();
+
+        formId = stanceId;
+        selectedStances[activePostForStance.id] = stanceId;
+        selectedNeeds[activePostForStance.id] = [
+            "kh_kh",
+            "kh_th",
+            "th_kh",
+            "th_th",
+        ].filter((k) => !!newStance[k]);
+        selectedNeeds = { ...selectedNeeds };
+        await handleAccept(activePostForStance);
+
+        window.location.reload();
+    }
+
+    // Keep track of selected stance and needs for each post
+    let selectedStances = {};
+    let selectedNeeds = {};
+
+    async function handleAccept(post) {
+        const stanceId = selectedStances[post.id];
+        if (!stanceId) return alert("Please select a stance before accepting.");
+
+        const needs = selectedNeeds[post.id] || [];
+        if (needs.length === 0)
+            return alert(
+                "Please select at least one target audience connection in the preview.",
+            );
+
+        await pb.collection("post").update(post.id, {
+            approved: true,
+            stance: stanceId,
+            needs: needs,
+        });
+        posts = posts.filter((p) => p.id !== post.id);
+        updateCache();
+    }
+
+    async function handleReject(post) {
+        if (!confirm("Are you sure?")) return;
+        await pb.collection("post").delete(post.id);
+        posts = posts.filter((p) => p.id !== post.id);
+        updateCache();
+    }
+</script>
+
+<h2 class="fw-bold mb-3">Post Reviews 🔬</h2>
+
+{#if !$user}
+    <button class="button button-primary" onclick={login}>login</button>
+{/if}
+
+{#each posts as post (post.id)}
+    <div class="card card-body mb-3">
+        <!-- Post Info -->
+        <div class="mb-3 border-bottom pb-3">
+            <a
+                href={post.url}
+                target="_blank"
+                class="text-break fw-semibold text-decoration-none"
+            >
+                {post.content.slice(0, 100)}...
+                <span class="ms-1 small">↗</span>
+            </a>
+        </div>
+
+        <!-- Actions -->
+        <div class="row g-2 align-items-center col-md-7">
+            <div class="col-md-7">
+                <div class="input-group">
+                    <select
+                        class="form-select"
+                        id="stance-{post.id}"
+                        bind:value={selectedStances[post.id]}
+                        onchange={(e) => {
+                            const s = stances.find(
+                                (st) => st.id === e.target.value,
+                            );
+                            if (s) {
+                                selectedNeeds[post.id] = [
+                                    "kh_kh",
+                                    "kh_th",
+                                    "th_kh",
+                                    "th_th",
+                                ].filter((k) => !!s[k]);
+                                selectedNeeds = {
+                                    ...selectedNeeds,
+                                };
+                            }
+                        }}
+                    >
+                        <option value={undefined} disabled selected
+                            >-- Choose a stance --</option
+                        >
+                        {#each stances as stance}
+                            <option value={stance.id}
+                                >{stance.id.replace(/_/g, " ")}</option
+                            >
+                        {/each}
+                    </select>
+                    <button
+                        class="btn btn-outline-dark"
+                        type="button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#proposeStanceModal"
+                        onclick={() => (activePostForStance = post)}
+                    >
+                        + New Stance
+                    </button>
+                </div>
+            </div>
+            <div
+                class="col-md-5 text-md-end mt-3 mt-md-0 d-flex align-items-end h-100 justify-content-end gap-2"
+            >
+                <button
+                    class="btn btn-danger px-4 shadow-sm fw-bold"
+                    onclick={() => handleReject(post)}>x</button
+                >
+                <button
+                    class="btn btn-success fw-bold px-4 shadow-sm"
+                    onclick={() => handleAccept(post)}>✅</button
+                >
+            </div>
+        </div>
+
+        <!-- Selection Preview Details -->
+        {#if selectedStances[post.id]}
+            {@const stance = stances.find(
+                (s) => s.id === selectedStances[post.id],
+            )}
+            {#each ["kh_kh", "kh_th", "th_kh", "th_th"] as key}
+                <label
+                    class="form-check d-flex align-items-center m-0 mb-2"
+                    style="cursor: pointer;"
+                >
+                    <input
+                        class="form-check-input m-0 flex-shrink-0"
+                        style="cursor: pointer;"
+                        type="checkbox"
+                        checked={selectedNeeds[post.id]?.includes(key)}
+                        onchange={(e) => {
+                            const set = new Set(selectedNeeds[post.id] || []);
+                            e.target.checked ? set.add(key) : set.delete(key);
+                            selectedNeeds[post.id] = Array.from(set);
+                        }}
+                    />
+                    <span
+                        class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 ms-2 py-1"
+                    >
+                        {key.toUpperCase().replace("_", " → ")}
+                    </span>
+                </label>
+                <div class="position-relative mt-1">
+                    <TwitterTextarea
+                        className="mt-1"
+                        style="resize: none;"
+                        rows={2}
+                        placeholder="Add response for {key
+                            .toUpperCase()
+                            .replace('_', ' → ')}..."
+                        bind:value={stance[key]}
+                        onchange={async (e) => {
+                            const set = new Set(selectedNeeds[post.id] || []);
+                            e.target.value.length > 0
+                                ? set.add(key)
+                                : set.delete(key);
+                            selectedNeeds[post.id] = Array.from(set);
+                            try {
+                                await pb
+                                    .collection("stance")
+                                    .update(stance.id, {
+                                        [key]: e.target.value,
+                                    });
+                                updateCache();
+                            } catch (err) {
+                                console.error(
+                                    "Failed to save inline stance edit:",
+                                    err,
+                                );
+                            }
+                        }}
+                    />
+                    <div
+                        class="form-text small mt-1 text-end"
+                        class:text-danger={stance[key]?.length > 280}
+                        class:fw-bold={stance[key]?.length > 280}
+                    >
+                        {(stance[key] || "").length} / 280
+                    </div>
+                </div>
+            {/each}
+        {/if}
+    </div>
+{/each}
+
+<!-- Propose Stance Modal -->
+<div class="modal fade" id="proposeStanceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <form
+            class="modal-content border-0 shadow"
+            onsubmit={(e) => {
+                e.preventDefault();
+                submitStance();
+            }}
+        >
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold">Create New Strategy 🧠</h5>
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="mb-4">
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="stanceId"
+                        bind:value={formId}
+                        placeholder="stance title"
+                        required
+                    />
+                </div>
+
+                <div class="row g-3">
+                    <!-- Domestic -->
+                    <div class="col-md-6">
+                        <TwitterTextarea
+                            id="kh_kh"
+                            bind:value={formKhKh}
+                            rows={3}
+                            placeholder="KH - KH"
+                        />
+                        {#if formKhKh.length > 0}
+                            <div
+                                class="form-text small mt-1 text-end"
+                                class:text-danger={formKhKh.length > 280}
+                                class:fw-bold={formKhKh.length > 280}
+                            >
+                                {formKhKh.length} / 280
+                            </div>
+                        {/if}
+                    </div>
+                    <div class="col-md-6">
+                        <TwitterTextarea
+                            id="th_th"
+                            bind:value={formThTh}
+                            rows={3}
+                            placeholder="TH - TH"
+                        />
+                        {#if formThTh.length > 0}
+                            <div
+                                class="form-text small mt-1 text-end"
+                                class:text-danger={formThTh.length > 280}
+                                class:fw-bold={formThTh.length > 280}
+                            >
+                                {formThTh.length} / 280
+                            </div>
+                        {/if}
+                    </div>
+
+                    <!-- Cross-border -->
+                    <div class="col-md-6">
+                        <TwitterTextarea
+                            id="kh_th"
+                            bind:value={formKhTh}
+                            rows={3}
+                            placeholder="KH - TH"
+                        />
+                        {#if formKhTh.length > 0}
+                            <div
+                                class="form-text small mt-1 text-end"
+                                class:text-danger={formKhTh.length > 280}
+                                class:fw-bold={formKhTh.length > 280}
+                            >
+                                {formKhTh.length} / 280
+                            </div>
+                        {/if}
+                    </div>
+                    <div class="col-md-6">
+                        <TwitterTextarea
+                            id="th_kh"
+                            bind:value={formThKh}
+                            rows={3}
+                            placeholder="TH - KH"
+                        />
+                        {#if formThKh.length > 0}
+                            <div
+                                class="form-text small mt-1 text-end"
+                                class:text-danger={formThKh.length > 280}
+                                class:fw-bold={formThKh.length > 280}
+                            >
+                                {formThKh.length} / 280
+                            </div>
+                        {/if}
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-light">
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary px-4"
+                    data-bs-dismiss="modal">Cancel</button
+                >
+                <button type="submit" class="btn btn-success px-4 fw-bold"
+                    >Create & Select 🚀</button
+                >
+            </div>
+        </form>
+    </div>
+</div>

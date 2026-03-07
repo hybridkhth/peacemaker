@@ -61,6 +61,7 @@
 					href="/sources">Sources</a
 				>
 				<a class="nav-link text-secondary" href="/stances">Stances</a>
+				<a class="nav-link text-secondary" href="/reviews">Reviews</a>
 			</div>
 		</div>
 		<!-- <button class="btn btn-primary" onclick={login}>
