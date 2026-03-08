@@ -38,11 +38,13 @@ export const load = async ({ url }) => {
             filter: `updatedOn > '${sevenDayAgo.toISOString()}' && currentTally < targetTally`,
             sort: '-updatedOn',
             expand: 'stance',
-        }).catch(() => { });
+        }).catch(() => ([]));
         posts = posts.map(decodeUrl);
 
-        // Cache Data
-        localStorage.setItem("cachedPosts", JSON.stringify(posts));
+        // save the unapproved as to be reviewed
+        localStorage.setItem("cachedReviews", JSON.stringify(posts.filter(p => !p.approved)));
+        posts = posts.filter(p => p.approved);
+        localStorage.setItem("cachedReviews", JSON.stringify(posts));
         localStorage.setItem("lastRefresh", new Date().toISOString());
     }
 

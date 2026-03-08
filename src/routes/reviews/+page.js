@@ -36,7 +36,7 @@ export const load = async ({ url }) => {
     if (needRefresh || !posts.length || !stances.length || priorityFetch) {
         // Fetch unapproved posts
         posts = await pb.collection('post').getFullList({
-            filter: `updatedOn > '${sevenDayAgo.toISOString()}' && approved = false`,
+            filter: `updatedOn > '${sevenDayAgo.toISOString()}'`,
             sort: '-updatedOn',
         }).catch(() => ([]));
         posts = posts.map(decodeUrl);
@@ -45,7 +45,9 @@ export const load = async ({ url }) => {
             filter: 'approved = true',
         }).catch(() => ([]));
 
-        // Cache Data
+        // Cache the approved posts
+        localStorage.setItem("cachedPosts", JSON.stringify(posts.filter(p => p.approved)));
+        posts = posts.filter(p => !p.approved);
         localStorage.setItem("cachedReviews", JSON.stringify(posts));
         localStorage.setItem("cachedStances", JSON.stringify(stances));
         localStorage.setItem("lastReviewsRefresh", new Date().toISOString());

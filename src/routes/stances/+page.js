@@ -9,7 +9,7 @@ export const load = async () => {
     if (needRefresh || !stances.length) {
         stances = await pb.collection('stance').getFullList({
             sort: '-date',
-        }).catch(() => { });
+        }).catch(() => { [] });
 
         localStorage.setItem("cachedStances", JSON.stringify(stances));
         localStorage.setItem("stanceLastRefresh", new Date().toISOString());

@@ -31,7 +31,7 @@ export const load = async () => {
 
     if (needRefresh || !sources.length) {
         // Fetch Active Posts
-        sources = await pb.collection('source').getFullList().catch(() => { });
+        sources = await pb.collection('source').getFullList().catch(() => ([]));
         sources = sources.map(decodeUrl);
 
         // Cache Data

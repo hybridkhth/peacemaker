@@ -74,6 +74,9 @@
             needs: needs,
         });
         posts = posts.filter((p) => p.id !== post.id);
+        approvedPosts = JSON.parse(localStorage.getItem("cachedPosts")) || [];
+        approvedPosts.push(post);
+        localStorage.setItem("cachedPosts", JSON.stringify(approvedPosts));
         updateCache();
     }
 
