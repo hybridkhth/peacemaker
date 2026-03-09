@@ -75,6 +75,9 @@
                     {#if post.promote}
                         <span class="badge bg-success shadow-sm">Promote</span>
                     {/if}
+                    {#if nationality == "kh" && post.expand.stance.needVPN}
+                        <span class="badge bg-danger shadow-sm">need VPN</span>
+                    {/if}
                 </div>
             </div>
             <button

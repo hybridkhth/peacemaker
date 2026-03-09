@@ -75,7 +75,7 @@
         });
         posts = posts.filter((p) => p.id !== post.id);
         approvedPosts = JSON.parse(localStorage.getItem("cachedPosts")) || [];
-        approvedPosts.push(post);
+        approvedPosts.push({ ...post, needs, expand: { stance: stances.find((s) => s.id === stanceId) } });
         localStorage.setItem("cachedPosts", JSON.stringify(approvedPosts));
         updateCache();
     }

@@ -54,13 +54,8 @@ export const load = async ({ url }) => {
     // filter the post that had nothing for me to say
     const nationality = localStorage.getItem('nationality');
 
-    posts = posts.filter(post => {
-        const stance = post.expand.stance;
-        if (nationality === 'kh')
-            return stance.kh_kh || stance.kh_th;
-        else
-            return stance.th_th || stance.th_kh;
-    });
+    // no need to show if it doesn thave a single need for your response
+    posts = posts.filter(post => post.report || post.promote || post.needs.some(need => need.startsWith(nationality)));
 
     // Sorting: urgent first, then by remaining tally (smallest first), then by updatedOn (newest first)
     posts.sort((a, b) => {

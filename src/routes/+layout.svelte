@@ -56,17 +56,11 @@
 		<div class="d-flex align-items-center gap-3">
 			<a class="navbar-brand m-0" href="/">Peacemaker</a>
 			<div class="d-flex gap-3">
-				<a
-					class="nav-link text-secondary d-none d-md-block"
-					href="/sources">Sources</a
-				>
+				<a class="nav-link text-secondary" href="/sources">Sources</a>
 				<a class="nav-link text-secondary" href="/stances">Stances</a>
 				<a class="nav-link text-secondary" href="/reviews">Reviews</a>
 			</div>
 		</div>
-		<!-- <button class="btn btn-primary" onclick={login}>
-			{$user ? $user.name : "login"}
-		</button> -->
 	</nav>
 
 	<div class="container mt-4 flex-grow-1">
