@@ -1,6 +1,6 @@
 <script>
     import { onMount } from "svelte";
-    import { fly } from "svelte/transition";
+    import { fly, scale } from "svelte/transition";
     import { Collapse } from "bootstrap";
 
     export let stance;

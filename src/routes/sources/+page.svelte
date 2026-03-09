@@ -24,7 +24,7 @@
             .collection("source")
             .create({
                 url: formUrl,
-                title: formTitle.toLowerCase().replace(" ", "_"),
+                id: formTitle.toLowerCase().replace(" ", "_"),
                 khmer: formIsKhmer,
                 mature: formIsMature,
             })

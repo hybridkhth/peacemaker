@@ -31,7 +31,7 @@ export async function subscribeUser() {
         await pb.send("/new_guest", {
             method: "POST",
             body: JSON.stringify({
-                khmer: localStorage.getItem('nationality') == 'khmer',
+                khmer: localStorage.getItem('nationality') == 'kh',
                 pushSubscription: subscription.toJSON()
             }),
         });

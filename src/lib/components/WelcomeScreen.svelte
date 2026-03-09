@@ -1,7 +1,7 @@
 <script>
     import { pb, login } from "$lib/pocketbase";
     import { createEventDispatcher, onMount } from "svelte";
-    import { fade, fly } from "svelte/transition";
+    import { fade, fly, scale } from "svelte/transition";
     const dispatch = createEventDispatcher();
 
     let phase = 1; // 1: Identity, 2: Manifesto, 3: Login

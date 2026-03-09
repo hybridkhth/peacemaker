@@ -1,4 +1,5 @@
 <script>
+    import { scale, fade } from "svelte/transition";
     import { createEventDispatcher } from "svelte";
     export let post;
     export let nationality;
