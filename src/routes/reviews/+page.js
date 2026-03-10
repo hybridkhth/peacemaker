@@ -19,6 +19,7 @@ export const load = async ({ url }) => {
         posts = await pb.collection('post').getFullList({
             filter: `updatedOn > '${sevenDayAgo.toISOString()}'`,
             sort: '-updatedOn',
+            expand: 'source',
         }).catch(() => ([]));
 
         stances = await pb.collection('stance').getFullList({

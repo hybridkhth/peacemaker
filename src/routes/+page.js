@@ -18,7 +18,7 @@ export const load = async ({ url }) => {
         posts = await pb.collection('post').getFullList({
             filter: `updatedOn > '${sevenDayAgo.toISOString()}' && currentTally < targetTally`,
             sort: '-updatedOn',
-            expand: 'stance',
+            expand: 'stance,source',
         }).catch(() => ([]));
 
         // save the unapproved as to be reviewed

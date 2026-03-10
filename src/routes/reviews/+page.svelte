@@ -61,6 +61,16 @@
     let promotions = {};
     let reports = {};
 
+    function getAvailableKeys(post) {
+        const sourceAudiences = post.expand?.source?.audiences || ["kh", "th"];
+        const keys = [];
+        // need to addres kh
+        if (sourceAudiences.includes("kh")) keys.push("kh_kh", "th_kh");
+        // need to address th
+        if (sourceAudiences.includes("th")) keys.push("kh_th", "th_th");
+        return keys;
+    }
+
     async function handleAccept(post) {
         const stanceId = selectedStances[post.id];
         if (!stanceId) return alert("Please select a stance before accepting.");
@@ -130,17 +140,14 @@
                             const s = stances.find(
                                 (st) => st.id === e.target.value,
                             );
-                            if (s) {
-                                selectedNeeds[post.id] = [
-                                    "kh_kh",
-                                    "kh_th",
-                                    "th_kh",
-                                    "th_th",
-                                ].filter((k) => !!s[k]);
-                                selectedNeeds = {
-                                    ...selectedNeeds,
-                                };
-                            }
+                            if (!s) return;
+                            selectedNeeds[post.id] = getAvailableKeys(
+                                post,
+                            ).filter((k) => !!s[k]);
+                            // trigger rerender
+                            selectedNeeds = {
+                                ...selectedNeeds,
+                            };
                         }}
                     >
                         <option value={undefined} disabled selected
@@ -215,7 +222,7 @@
             {@const stance = stances.find(
                 (s) => s.id === selectedStances[post.id],
             )}
-            {#each ["kh_kh", "kh_th", "th_kh", "th_th"] as key}
+            {#each getAvailableKeys(post) as key}
                 <label
                     class="form-check d-flex align-items-center m-0 mb-2"
                     style="cursor: pointer;"
