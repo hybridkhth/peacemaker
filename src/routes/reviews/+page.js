@@ -1,24 +1,5 @@
 import { pb } from '$lib/pocketbase';
 
-const domainMap = {
-    'fb': 'https://www.facebook.com',
-    'x': 'https://x.com',
-    'ig': 'https://www.instagram.com',
-    'tt': 'https://www.tiktok.com',
-    'yt': 'https://youtu.be',
-    'ytt': 'https://www.youtube.com'
-}
-
-const decodeUrl = (post) => {
-    for (const [encoded, decoded] of Object.entries(domainMap)) {
-        if (post.url.startsWith(encoded)) {
-            post.url = post.url.replace(encoded, decoded);
-            break;
-        }
-    }
-    return post;
-};
-
 export const load = async ({ url }) => {
     const priorityFetch = url.searchParams.has('priority');
 
@@ -39,7 +20,6 @@ export const load = async ({ url }) => {
             filter: `updatedOn > '${sevenDayAgo.toISOString()}'`,
             sort: '-updatedOn',
         }).catch(() => ([]));
-        posts = posts.map(decodeUrl);
 
         stances = await pb.collection('stance').getFullList({
             filter: 'approved = true',

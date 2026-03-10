@@ -7,6 +7,7 @@
     let { posts, stances } = data;
 
     function updateCache() {
+        console.log(posts);
         localStorage.setItem("cachedReviews", JSON.stringify(posts));
         localStorage.setItem("cachedStances", JSON.stringify(stances));
     }
@@ -57,6 +58,8 @@
     // Keep track of selected stance and needs for each post
     let selectedStances = {};
     let selectedNeeds = {};
+    let promotions = {};
+    let reports = {};
 
     async function handleAccept(post) {
         const stanceId = selectedStances[post.id];
@@ -71,13 +74,22 @@
         await pb.collection("post").update(post.id, {
             approved: true,
             stance: stanceId,
-            needs: needs,
+            needs,
+            promote: promotions[post.id] || false,
+            report: reports[post.id] || false,
         });
         posts = posts.filter((p) => p.id !== post.id);
-        approvedPosts = JSON.parse(localStorage.getItem("cachedPosts")) || [];
-        approvedPosts.push({ ...post, needs, expand: { stance: stances.find((s) => s.id === stanceId) } });
-        localStorage.setItem("cachedPosts", JSON.stringify(approvedPosts));
         updateCache();
+        const approvedPosts =
+            JSON.parse(localStorage.getItem("cachedPosts")) || [];
+        approvedPosts.push({
+            ...post,
+            needs,
+            promote: promotions[post.id] || false,
+            report: reports[post.id] || false,
+            expand: { stance: stances.find((s) => s.id === stanceId) },
+        });
+        localStorage.setItem("cachedPosts", JSON.stringify(approvedPosts));
     }
 
     async function handleReject(post) {
@@ -107,7 +119,7 @@
         </details>
 
         <!-- Actions -->
-        <div class="row g-2 align-items-center col-md-7">
+        <div class="row g-2 align-items-center">
             <div class="col-md-7">
                 <div class="input-group">
                     <select
@@ -151,18 +163,48 @@
                 </div>
             </div>
             <div
-                class="col-md-5 text-md-end mt-3 mt-md-0 d-flex align-items-end h-100 justify-content-end gap-2"
+                class="col-md-5 text-md-end mt-3 mt-md-0 d-flex align-items-center h-100 justify-content-end gap-3"
             >
+                <div class="d-flex flex-column gap-1 me-2 align-items-start">
+                    <label
+                        class="form-check m-0 d-flex align-items-center gap-1"
+                        style="cursor: pointer;"
+                    >
+                        <input
+                            type="checkbox"
+                            class="form-check-input"
+                            bind:checked={promotions[post.id]}
+                        />
+                        <span
+                            class="small fw-bold text-success"
+                            style="font-size: 0.7rem;">Promote</span
+                        >
+                    </label>
+                    <label
+                        class="form-check m-0 d-flex align-items-center gap-1"
+                        style="cursor: pointer;"
+                    >
+                        <input
+                            type="checkbox"
+                            class="form-check-input"
+                            bind:checked={reports[post.id]}
+                        />
+                        <span
+                            class="small fw-bold text-danger"
+                            style="font-size: 0.7rem;">Report</span
+                        >
+                    </label>
+                </div>
                 <a
-                    class="btn btn-primary px-4 shadow-sm fw-bold"
+                    class="btn btn-primary px-3 shadow-sm fw-bold"
                     href={post.url}>↗️</a
                 >
                 <button
-                    class="btn btn-danger px-4 shadow-sm fw-bold"
+                    class="btn btn-danger px-3 shadow-sm fw-bold"
                     onclick={() => handleReject(post)}>x</button
                 >
                 <button
-                    class="btn btn-success fw-bold px-4 shadow-sm"
+                    class="btn btn-success fw-bold px-3 shadow-sm"
                     onclick={() => handleAccept(post)}>✅</button
                 >
             </div>
