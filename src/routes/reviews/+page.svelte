@@ -1,6 +1,6 @@
 <script>
     import { pb, user, login } from "$lib/pocketbase";
-    import { fly } from "svelte/transition";
+    import { fade, fly } from "svelte/transition";
     import TwitterTextarea from "$lib/components/TwitterTextarea.svelte";
 
     export let data;
@@ -116,176 +116,215 @@
     <button class="btn btn-primary" onclick={login}>login</button>
 {/if}
 
-{#each posts as post (post.id)}
-    <div class="card card-body mb-3">
-        <!-- Post Info -->
-        <details>
-            <summary>
-                {(post.content || "").slice(0, 150)}
-            </summary>
-            <p>
-                {post.content.slice(150)}
-            </p>
-        </details>
-
-        <!-- Actions -->
-        <div class="row g-2 align-items-center">
-            <div class="col-md-7">
-                <div class="input-group">
-                    <select
-                        class="form-select"
-                        id="stance-{post.id}"
-                        bind:value={selectedStances[post.id]}
-                        onchange={(e) => {
-                            const s = stances.find(
-                                (st) => st.id === e.target.value,
-                            );
-                            if (!s) return;
-                            selectedNeeds[post.id] = getAvailableKeys(
-                                post,
-                            ).filter((k) => !!s[k]);
-                            // trigger rerender
-                            selectedNeeds = {
-                                ...selectedNeeds,
-                            };
-                        }}
+<div class="card-stack-container position-relative">
+    {#key posts[0].id}
+        {@const post = posts[0]}
+        <div
+            in:fly={{ x: 300, duration: 400 }}
+            out:fly={{ x: -300, duration: 400 }}
+            class="active-card"
+        >
+            <div class="card card-body mb-3">
+                <!-- Post Info -->
+                <details>
+                    <summary
+                        class="d-flex align-items-center"
+                        style="cursor: pointer;"
                     >
-                        <option value={undefined} disabled selected
-                            >-- Choose a stance --</option
-                        >
-                        {#each stances as stance}
-                            <option value={stance.id}
-                                >{stance.id.replace(/_/g, " ")}</option
+                        <span class="text-break">
+                            {post.content?.slice(0, 150)}
+                        </span>
+                    </summary>
+
+                    <p class="text-break mb-2">
+                        {post.content?.slice(150)}
+                    </p>
+                    {#if post.thumbnail}
+                        <img
+                            src={post.thumbnail}
+                            alt="Full Preview"
+                            class="rounded border shadow-sm"
+                            style="max-width: 250px; height: auto;"
+                        />
+                    {/if}
+                </details>
+
+                <!-- Actions -->
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-7">
+                        <div class="input-group">
+                            <select
+                                class="form-select"
+                                id="stance-{post.id}"
+                                bind:value={selectedStances[post.id]}
+                                onchange={(e) => {
+                                    const s = stances.find(
+                                        (st) => st.id === e.target.value,
+                                    );
+                                    if (!s) return;
+                                    selectedNeeds[post.id] = getAvailableKeys(
+                                        post,
+                                    ).filter((k) => !!s[k]);
+                                    // trigger rerender
+                                    selectedNeeds = {
+                                        ...selectedNeeds,
+                                    };
+                                }}
                             >
-                        {/each}
-                    </select>
-                    <button
-                        class="btn btn-outline-dark"
-                        data-bs-toggle="modal"
-                        data-bs-target="#proposeStanceModal"
-                        onclick={() => (activePostForStance = post)}
-                    >
-                        + New Stance
-                    </button>
-                </div>
-            </div>
-            <div
-                class="col-md-5 text-md-end mt-3 mt-md-0 d-flex align-items-center h-100 justify-content-end gap-3"
-            >
-                <div class="d-flex flex-column gap-1 me-2 align-items-start">
-                    <label
-                        class="form-check m-0 d-flex align-items-center gap-1"
-                        style="cursor: pointer;"
-                    >
-                        <input
-                            type="checkbox"
-                            class="form-check-input"
-                            bind:checked={promotions[post.id]}
-                        />
-                        <span
-                            class="small fw-bold text-success"
-                            style="font-size: 0.7rem;">Promote</span
-                        >
-                    </label>
-                    <label
-                        class="form-check m-0 d-flex align-items-center gap-1"
-                        style="cursor: pointer;"
-                    >
-                        <input
-                            type="checkbox"
-                            class="form-check-input"
-                            bind:checked={reports[post.id]}
-                        />
-                        <span
-                            class="small fw-bold text-danger"
-                            style="font-size: 0.7rem;">Report</span
-                        >
-                    </label>
-                </div>
-                <a
-                    class="btn btn-primary px-3 shadow-sm fw-bold"
-                    href={post.url}>↗️</a
-                >
-                <button
-                    class="btn btn-danger px-3 shadow-sm fw-bold"
-                    onclick={() => handleReject(post)}>x</button
-                >
-                <button
-                    class="btn btn-success fw-bold px-3 shadow-sm"
-                    onclick={() => handleAccept(post)}>✅</button
-                >
-            </div>
-        </div>
-
-        <!-- Selection Preview Details -->
-        {#if selectedStances[post.id]}
-            {@const stance = stances.find(
-                (s) => s.id === selectedStances[post.id],
-            )}
-            {#each getAvailableKeys(post) as key}
-                <label
-                    class="form-check d-flex align-items-center m-0 mb-2"
-                    style="cursor: pointer;"
-                >
-                    <input
-                        class="form-check-input m-0 flex-shrink-0"
-                        style="cursor: pointer;"
-                        type="checkbox"
-                        checked={selectedNeeds[post.id]?.includes(key)}
-                        onchange={(e) => {
-                            const set = new Set(selectedNeeds[post.id] || []);
-                            e.target.checked ? set.add(key) : set.delete(key);
-                            selectedNeeds[post.id] = Array.from(set);
-                        }}
-                    />
-                    <span
-                        class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 ms-2 py-1"
-                    >
-                        {key.toUpperCase().replace("_", " → ")}
-                    </span>
-                </label>
-                <div class="position-relative mt-1">
-                    <TwitterTextarea
-                        className="mt-1"
-                        style="resize: none;"
-                        rows={2}
-                        placeholder="Add response for {key
-                            .toUpperCase()
-                            .replace('_', ' → ')}..."
-                        bind:value={stance[key]}
-                        onchange={async (e) => {
-                            const set = new Set(selectedNeeds[post.id] || []);
-                            e.target.value.length > 0
-                                ? set.add(key)
-                                : set.delete(key);
-                            selectedNeeds[post.id] = Array.from(set);
-                            try {
-                                await pb
-                                    .collection("stance")
-                                    .update(stance.id, {
-                                        [key]: e.target.value,
-                                    });
-                                updateCache();
-                            } catch (err) {
-                                console.error(
-                                    "Failed to save inline stance edit:",
-                                    err,
-                                );
-                            }
-                        }}
-                    />
+                                <option value={undefined} disabled selected
+                                    >-- Choose a stance --</option
+                                >
+                                {#each stances as stance}
+                                    <option value={stance.id}
+                                        >{stance.id.replace(/_/g, " ")}</option
+                                    >
+                                {/each}
+                            </select>
+                            <button
+                                class="btn btn-outline-dark"
+                                data-bs-toggle="modal"
+                                data-bs-target="#proposeStanceModal"
+                                onclick={() => (activePostForStance = post)}
+                            >
+                                + New Stance
+                            </button>
+                        </div>
+                    </div>
                     <div
-                        class="form-text small mt-1 text-end"
-                        class:text-danger={stance[key]?.length > 280}
-                        class:fw-bold={stance[key]?.length > 280}
+                        class="col-md-5 text-md-end mt-3 mt-md-0 d-flex align-items-center h-100 justify-content-end gap-3"
                     >
-                        {(stance[key] || "").length} / 280
+                        <div
+                            class="d-flex flex-column gap-1 me-2 align-items-start"
+                        >
+                            <label
+                                class="form-check m-0 d-flex align-items-center gap-1"
+                                style="cursor: pointer;"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input"
+                                    bind:checked={promotions[post.id]}
+                                />
+                                <span
+                                    class="small fw-bold text-success"
+                                    style="font-size: 0.7rem;">Promote</span
+                                >
+                            </label>
+                            <label
+                                class="form-check m-0 d-flex align-items-center gap-1"
+                                style="cursor: pointer;"
+                            >
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input"
+                                    bind:checked={reports[post.id]}
+                                />
+                                <span
+                                    class="small fw-bold text-danger"
+                                    style="font-size: 0.7rem;">Report</span
+                                >
+                            </label>
+                        </div>
+                        <a
+                            class="btn btn-primary px-3 shadow-sm fw-bold"
+                            href={post.url}>↗️</a
+                        >
+                        <button
+                            class="btn btn-danger px-3 shadow-sm fw-bold"
+                            onclick={() => handleReject(post)}>x</button
+                        >
+                        <button
+                            class="btn btn-success fw-bold px-3 shadow-sm"
+                            onclick={() => handleAccept(post)}>✅</button
+                        >
+                        <button
+                            class="btn btn-success fw-bold px-3 shadow-sm"
+                            onclick={() =>
+                                (posts = [
+                                    ...posts.filter((p) => p.id != post.id),
+                                    post,
+                                ])}>defer</button
+                        >
                     </div>
                 </div>
-            {/each}
-        {/if}
-    </div>
-{/each}
+
+                <!-- Selection Preview Details -->
+                {#if selectedStances[post.id]}
+                    {@const stance = stances.find(
+                        (s) => s.id === selectedStances[post.id],
+                    )}
+                    {#each getAvailableKeys(post) as key}
+                        <label
+                            class="form-check d-flex align-items-center m-0 mb-2"
+                            style="cursor: pointer;"
+                        >
+                            <input
+                                class="form-check-input m-0 flex-shrink-0"
+                                style="cursor: pointer;"
+                                type="checkbox"
+                                checked={selectedNeeds[post.id]?.includes(key)}
+                                onchange={(e) => {
+                                    const set = new Set(
+                                        selectedNeeds[post.id] || [],
+                                    );
+                                    e.target.checked
+                                        ? set.add(key)
+                                        : set.delete(key);
+                                    selectedNeeds[post.id] = Array.from(set);
+                                }}
+                            />
+                            <span
+                                class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 ms-2 py-1"
+                            >
+                                {key.toUpperCase().replace("_", " → ")}
+                            </span>
+                        </label>
+                        <div class="position-relative mt-1">
+                            <TwitterTextarea
+                                className="mt-1"
+                                style="resize: none;"
+                                rows={2}
+                                placeholder="Add response for {key
+                                    .toUpperCase()
+                                    .replace('_', ' → ')}..."
+                                bind:value={stance[key]}
+                                onchange={async (e) => {
+                                    const set = new Set(
+                                        selectedNeeds[post.id] || [],
+                                    );
+                                    e.target.value.length > 0
+                                        ? set.add(key)
+                                        : set.delete(key);
+                                    selectedNeeds[post.id] = Array.from(set);
+                                    try {
+                                        await pb
+                                            .collection("stance")
+                                            .update(stance.id, {
+                                                [key]: e.target.value,
+                                            });
+                                        updateCache();
+                                    } catch (err) {
+                                        console.error(
+                                            "Failed to save inline stance edit:",
+                                            err,
+                                        );
+                                    }
+                                }}
+                            />
+                            <div
+                                class="form-text small mt-1 text-end"
+                                class:text-danger={stance[key]?.length > 280}
+                                class:fw-bold={stance[key]?.length > 280}
+                            >
+                                {(stance[key] || "").length} / 280
+                            </div>
+                        </div>
+                    {/each}
+                {/if}
+            </div>
+        </div>
+    {/key}
+</div>
 
 <!-- Propose Stance Modal -->
 <div class="modal fade" id="proposeStanceModal" tabindex="-1">
@@ -403,3 +442,16 @@
         </form>
     </div>
 </div>
+
+<style>
+    .card-stack-container {
+        min-height: 400px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+    .active-card {
+        width: 100%;
+        filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.1));
+    }
+</style>
