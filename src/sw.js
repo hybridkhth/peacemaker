@@ -44,13 +44,11 @@ self.addEventListener('notificationclick', (event) => {
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
             for (let i = 0; i < windowClients.length; i++) {
                 const client = windowClients[i];
-                if (client.url === urlToOpen && 'focus' in client) {
+                if (client.url === urlToOpen && 'focus' in client) 
                     return client.focus();
-                }
             }
-            if (clients.openWindow) {
+            if (clients.openWindow) 
                 return clients.openWindow(urlToOpen);
-            }
         })
     );
 });

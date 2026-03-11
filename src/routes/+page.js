@@ -6,7 +6,7 @@ export const load = async ({ url }) => {
 
     // ensure we have only the most recent posts
     const sevenDayAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000);
-    posts = posts.filter(({ updatedOn }) => new Date(updatedOn) > sevenDayAgo);
+    posts = posts.filter(p => new Date(p.updatedOn) > sevenDayAgo);
 
     // refresh every hour
     let lastRefresh = localStorage.getItem("lastRefresh");
@@ -24,13 +24,13 @@ export const load = async ({ url }) => {
         // save the unapproved as to be reviewed
         localStorage.setItem("cachedReviews", JSON.stringify(posts.filter(p => !p.approved)));
         posts = posts.filter(p => p.approved);
-        localStorage.setItem("cachedReviews", JSON.stringify(posts));
+        localStorage.setItem("cachedPosts", JSON.stringify(posts));
         localStorage.setItem("lastRefresh", new Date().toISOString());
     }
 
     // Always filter completed posts based on local user state
     const completedPosts = JSON.parse(localStorage.getItem('completedPosts') || '[]');
-    posts = posts.filter(({ id }) => !completedPosts.includes(id));
+    posts = posts.filter(p => !completedPosts.includes(p.id));
     // filter the post that had nothing for me to say
     const nationality = localStorage.getItem('nationality');
 

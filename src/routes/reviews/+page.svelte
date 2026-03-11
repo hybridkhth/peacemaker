@@ -7,7 +7,6 @@
     let { posts, stances } = data;
 
     function updateCache() {
-        console.log(posts);
         localStorage.setItem("cachedReviews", JSON.stringify(posts));
         localStorage.setItem("cachedStances", JSON.stringify(stances));
     }
@@ -18,7 +17,6 @@
     let formKhTh = "";
     let formThKh = "";
     let formThTh = "";
-    let activePostForStance = null; // Store which post triggered the "Create Stance"
 
     async function submitStance() {
         if (!formId) return alert("Please provide a stance title");
@@ -41,25 +39,32 @@
         stances = [newStance, ...stances];
         updateCache();
 
+        // the code down here doesnt work for some reason
         formId = stanceId;
-        selectedStances[activePostForStance.id] = stanceId;
-        selectedNeeds[activePostForStance.id] = [
-            "kh_kh",
-            "kh_th",
-            "th_kh",
-            "th_th",
-        ].filter((k) => !!newStance[k]);
-        selectedNeeds = { ...selectedNeeds };
-        await handleAccept(activePostForStance);
+        selectedStanceId = stanceId;
+        selectedNeeds = getAvailableKeys(posts[0]).filter(
+            (k) => !!newStance[k],
+        );
+
+        await handleAccept(posts[0]);
 
         window.location.reload();
     }
 
-    // Keep track of selected stance and needs for each post
-    let selectedStances = {};
-    let selectedNeeds = {};
-    let promotions = {};
-    let reports = {};
+    // Simplified state for the CURRENT post (posts[0])
+    let selectedStanceId = "";
+    let selectedNeeds = [];
+    let promote = false;
+    let report = false;
+
+    // Auto-reset or auto-initialize state when the current post changes
+    $: if (posts[0]) {
+        const p = posts[0];
+        // Reset to defaults or presets from the post itself
+        selectedStanceId = p.expand?.stance?.id;
+        promote = p.promote;
+        report = p.report;
+    }
 
     function getAvailableKeys(post) {
         const sourceAudiences = post.expand?.source?.audiences || ["kh", "th"];
@@ -72,34 +77,28 @@
     }
 
     async function handleAccept(post) {
-        const stanceId = selectedStances[post.id];
-        if (!stanceId) return alert("Please select a stance before accepting.");
+        if (!selectedStanceId)
+            return alert("Please select a stance before accepting.");
 
-        const needs = selectedNeeds[post.id] || [];
-        if (needs.length === 0)
+        if (selectedNeeds.length === 0)
             return alert(
                 "Please select at least one target audience connection in the preview.",
             );
 
-        await pb.collection("post").update(post.id, {
+        pb.collection("post").update(post.id, {
             approved: true,
-            stance: stanceId,
-            needs,
-            promote: promotions[post.id] || false,
-            report: reports[post.id] || false,
+            stance: selectedStanceId,
+            needs: selectedNeeds,
+            promote,
+            report,
         });
         posts = posts.filter((p) => p.id !== post.id);
         updateCache();
-        const approvedPosts =
-            JSON.parse(localStorage.getItem("cachedPosts")) || [];
-        approvedPosts.push({
-            ...post,
-            needs,
-            promote: promotions[post.id] || false,
-            report: reports[post.id] || false,
-            expand: { stance: stances.find((s) => s.id === stanceId) },
-        });
-        localStorage.setItem("cachedPosts", JSON.stringify(approvedPosts));
+
+        selectedNeeds = [];
+        selectedStanceId = "";
+        promote = false;
+        report = false;
     }
 
     async function handleReject(post) {
@@ -117,85 +116,63 @@
 {/if}
 
 <div class="card-stack-container position-relative">
-    {#key posts[0].id}
-        {@const post = posts[0]}
-        <div
-            in:fly={{ x: 300, duration: 400 }}
-            out:fly={{ x: -300, duration: 400 }}
-            class="active-card"
-        >
-            <div class="card card-body mb-3">
-                <!-- Post Info -->
-                <details>
-                    <summary
-                        class="d-flex align-items-center"
-                        style="cursor: pointer;"
-                    >
-                        <span class="text-break">
-                            {post.content?.slice(0, 150)}
-                        </span>
-                    </summary>
-
-                    <p class="text-break mb-2">
-                        {post.content?.slice(150)}
-                    </p>
-                    {#if post.thumbnail}
-                        <img
-                            src={post.thumbnail}
-                            alt="Full Preview"
-                            class="rounded border shadow-sm"
-                            style="max-width: 250px; height: auto;"
-                        />
-                    {/if}
-                </details>
+    {#if posts.length > 0}
+        {#key posts[0].id}
+            {@const post = posts[0]}
+            <div
+                in:fly={{ x: 300, duration: 400 }}
+                out:fly={{ x: -300, duration: 400 }}
+                class="active-card card card-body mb-3"
+            >
+                <p class="text-break mb-2">
+                    {post.content}
+                </p>
+                {#if post.thumbnail}
+                    <img
+                        src={post.thumbnail}
+                        alt="Full Preview"
+                        class="rounded border shadow-sm"
+                        style="max-width: 250px; height: auto;"
+                    />
+                {/if}
 
                 <!-- Actions -->
                 <div class="row g-2 align-items-center">
-                    <div class="col-md-7">
-                        <div class="input-group">
-                            <select
-                                class="form-select"
-                                id="stance-{post.id}"
-                                bind:value={selectedStances[post.id]}
-                                onchange={(e) => {
-                                    const s = stances.find(
-                                        (st) => st.id === e.target.value,
-                                    );
-                                    if (!s) return;
-                                    selectedNeeds[post.id] = getAvailableKeys(
-                                        post,
-                                    ).filter((k) => !!s[k]);
-                                    // trigger rerender
-                                    selectedNeeds = {
-                                        ...selectedNeeds,
-                                    };
-                                }}
-                            >
-                                <option value={undefined} disabled selected
-                                    >-- Choose a stance --</option
+                    <div class="col input-group">
+                        <select
+                            placeholder="Select Stance"
+                            class="form-select"
+                            id="stance-{post.id}"
+                            bind:value={selectedStanceId}
+                            onchange={(e) => {
+                                const s = stances.find(
+                                    (st) => st.id === e.target.value,
+                                );
+                                selectedStanceId = s.id;
+                                selectedNeeds = getAvailableKeys(post).filter(
+                                    (k) => !!s[k],
+                                );
+                            }}
+                        >
+                            {#each stances as stance}
+                                <option value={stance.id}
+                                    >{stance.id.replace(/_/g, " ")}</option
                                 >
-                                {#each stances as stance}
-                                    <option value={stance.id}
-                                        >{stance.id.replace(/_/g, " ")}</option
-                                    >
-                                {/each}
-                            </select>
-                            <button
-                                class="btn btn-outline-dark"
-                                data-bs-toggle="modal"
-                                data-bs-target="#proposeStanceModal"
-                                onclick={() => (activePostForStance = post)}
-                            >
-                                + New Stance
-                            </button>
-                        </div>
+                            {/each}
+                        </select>
+                        <button
+                            class="btn btn-outline-dark"
+                            data-bs-toggle="modal"
+                            data-bs-target="#proposeStanceModal"
+                            onclick={() => (posts[0] = post)}
+                        >
+                            + New Stance
+                        </button>
                     </div>
                     <div
-                        class="col-md-5 text-md-end mt-3 mt-md-0 d-flex align-items-center h-100 justify-content-end gap-3"
+                        class="col-md-5 d-flex align-items-center h-100 justify-content-end gap-1"
                     >
-                        <div
-                            class="d-flex flex-column gap-1 me-2 align-items-start"
-                        >
+                        <div class="d-flex flex-column me-2 align-items-start">
                             <label
                                 class="form-check m-0 d-flex align-items-center gap-1"
                                 style="cursor: pointer;"
@@ -203,7 +180,7 @@
                                 <input
                                     type="checkbox"
                                     class="form-check-input"
-                                    bind:checked={promotions[post.id]}
+                                    bind:checked={promote}
                                 />
                                 <span
                                     class="small fw-bold text-success"
@@ -217,7 +194,7 @@
                                 <input
                                     type="checkbox"
                                     class="form-check-input"
-                                    bind:checked={reports[post.id]}
+                                    bind:checked={report}
                                 />
                                 <span
                                     class="small fw-bold text-danger"
@@ -249,9 +226,9 @@
                 </div>
 
                 <!-- Selection Preview Details -->
-                {#if selectedStances[post.id]}
+                {#if selectedStanceId}
                     {@const stance = stances.find(
-                        (s) => s.id === selectedStances[post.id],
+                        (s) => s.id === selectedStanceId,
                     )}
                     {#each getAvailableKeys(post) as key}
                         <label
@@ -262,15 +239,13 @@
                                 class="form-check-input m-0 flex-shrink-0"
                                 style="cursor: pointer;"
                                 type="checkbox"
-                                checked={selectedNeeds[post.id]?.includes(key)}
+                                checked={selectedNeeds.includes(key)}
                                 onchange={(e) => {
-                                    const set = new Set(
-                                        selectedNeeds[post.id] || [],
-                                    );
+                                    const set = new Set(selectedNeeds);
                                     e.target.checked
                                         ? set.add(key)
                                         : set.delete(key);
-                                    selectedNeeds[post.id] = Array.from(set);
+                                    selectedNeeds = Array.from(set);
                                 }}
                             />
                             <span
@@ -289,26 +264,17 @@
                                     .replace('_', ' → ')}..."
                                 bind:value={stance[key]}
                                 onchange={async (e) => {
-                                    const set = new Set(
-                                        selectedNeeds[post.id] || [],
-                                    );
+                                    const set = new Set(selectedNeeds);
                                     e.target.value.length > 0
                                         ? set.add(key)
                                         : set.delete(key);
-                                    selectedNeeds[post.id] = Array.from(set);
-                                    try {
-                                        await pb
-                                            .collection("stance")
-                                            .update(stance.id, {
-                                                [key]: e.target.value,
-                                            });
-                                        updateCache();
-                                    } catch (err) {
-                                        console.error(
-                                            "Failed to save inline stance edit:",
-                                            err,
-                                        );
-                                    }
+                                    selectedNeeds = Array.from(set);
+                                    await pb
+                                        .collection("stance")
+                                        .update(stance.id, {
+                                            [key]: e.target.value,
+                                        });
+                                    updateCache();
                                 }}
                             />
                             <div
@@ -322,124 +288,78 @@
                     {/each}
                 {/if}
             </div>
+        {/key}
+    {:else}
+        <div class="text-center py-5" in:fade>
+            <div class="display-1 mb-3">🎉</div>
+            <h3 class="fw-bold">All Cleared!</h3>
+            <p class="text-muted">No pending posts to review.</p>
         </div>
-    {/key}
+    {/if}
 </div>
 
 <!-- Propose Stance Modal -->
 <div class="modal fade" id="proposeStanceModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <form
-            class="modal-content border-0 shadow"
-            onsubmit={(e) => {
-                e.preventDefault();
-                submitStance();
-            }}
-        >
-            <div class="modal-header bg-light">
-                <h5 class="modal-title fw-bold">Create New Strategy 🧠</h5>
-                <button
-                    class="btn-close"
-                    data-bs-dismiss="modal"
-                    aria-label="Close"
-                ></button>
+    <div class="modal-dialog modal-dialog-centered modal-content">
+        <div class="modal-header bg-light">
+            <h5 class="modal-title fw-bold">Create New Strategy 🧠</h5>
+            <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+            ></button>
+        </div>
+
+        <div class="modal-body">
+            <div class="mb-4">
+                <input
+                    type="text"
+                    class="form-control"
+                    bind:value={formId}
+                    placeholder="stance title"
+                    required
+                />
             </div>
 
-            <div class="modal-body">
-                <div class="mb-4">
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="stanceId"
-                        bind:value={formId}
-                        placeholder="stance title"
-                        required
-                    />
-                </div>
-
-                <!-- Domestic -->
-                <div class="col-md-6">
-                    <TwitterTextarea
-                        id="kh_kh"
-                        bind:value={formKhKh}
-                        rows={3}
-                        placeholder="KH - KH"
-                    />
-                    {#if formKhKh.length > 0}
-                        <div
-                            class="form-text small mt-1 text-end"
-                            class:text-danger={formKhKh.length > 280}
-                            class:fw-bold={formKhKh.length > 280}
-                        >
-                            {formKhKh.length} / 280
-                        </div>
-                    {/if}
-                </div>
-                <div class="col-md-6">
-                    <TwitterTextarea
-                        id="th_th"
-                        bind:value={formThTh}
-                        rows={3}
-                        placeholder="TH - TH"
-                    />
-                    {#if formThTh.length > 0}
-                        <div
-                            class="form-text small mt-1 text-end"
-                            class:text-danger={formThTh.length > 280}
-                            class:fw-bold={formThTh.length > 280}
-                        >
-                            {formThTh.length} / 280
-                        </div>
-                    {/if}
-                </div>
-
-                <!-- Cross-border -->
-                <div class="col-md-6">
-                    <TwitterTextarea
-                        id="kh_th"
-                        bind:value={formKhTh}
-                        rows={3}
-                        placeholder="KH - TH"
-                    />
-                    {#if formKhTh.length > 0}
-                        <div
-                            class="form-text small mt-1 text-end"
-                            class:text-danger={formKhTh.length > 280}
-                            class:fw-bold={formKhTh.length > 280}
-                        >
-                            {formKhTh.length} / 280
-                        </div>
-                    {/if}
-                </div>
-                <div class="col-md-6">
-                    <TwitterTextarea
-                        id="th_kh"
-                        bind:value={formThKh}
-                        rows={3}
-                        placeholder="TH - KH"
-                    />
-                    {#if formThKh.length > 0}
-                        <div
-                            class="form-text small mt-1 text-end"
-                            class:text-danger={formThKh.length > 280}
-                            class:fw-bold={formThKh.length > 280}
-                        >
-                            {formThKh.length} / 280
-                        </div>
-                    {/if}
-                </div>
+            <!-- Domestic -->
+            <div class="col-md-6">
+                <TwitterTextarea
+                    bind:value={formKhKh}
+                    rows={3}
+                    placeholder="KH - KH"
+                />
+            </div>
+            <div class="col-md-6">
+                <TwitterTextarea
+                    bind:value={formThTh}
+                    rows={3}
+                    placeholder="TH - TH"
+                />
             </div>
 
-            <div class="modal-footer bg-light">
-                <button
-                    class="btn btn-outline-secondary px-4"
-                    data-bs-dismiss="modal">Cancel</button
-                >
-                <button type="submit" class="btn btn-success px-4 fw-bold"
-                    >Create & Select 🚀</button
-                >
+            <!-- Cross-border -->
+            <div class="col-md-6">
+                <TwitterTextarea
+                    bind:value={formKhTh}
+                    rows={3}
+                    placeholder="KH - TH"
+                />
             </div>
-        </form>
+            <div class="col-md-6">
+                <TwitterTextarea
+                    bind:value={formThKh}
+                    rows={3}
+                    placeholder="TH - KH"
+                />
+            </div>
+        </div>
+
+        <div class="modal-footer bg-light">
+            <button
+                class="btn btn-outline-secondary px-4"
+                data-bs-dismiss="modal">Cancel</button
+            >
+            <button onclick={submitStance} class="btn btn-success px-4 fw-bold"
+                >Create & Select 🚀</button
+            >
+        </div>
     </div>
 </div>
 
