@@ -77,10 +77,10 @@
     }
 
     async function handleAccept(post) {
-        if (!selectedStanceId)
+        if (!selectedStanceId && !promote && !report)
             return alert("Please select a stance before accepting.");
 
-        if (selectedNeeds.length === 0)
+        if (selectedNeeds.length === 0 && !promote && !report)
             return alert(
                 "Please select at least one target audience connection in the preview.",
             );
@@ -154,6 +154,7 @@
                                 );
                             }}
                         >
+                            <option value="">Select Stance</option>
                             {#each stances as stance}
                                 <option value={stance.id}
                                     >{stance.id.replace(/_/g, " ")}</option

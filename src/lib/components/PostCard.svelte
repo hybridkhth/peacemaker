@@ -117,6 +117,43 @@
         </div>
 
         <div class="flex-grow-1 overflow-auto pe-1" style="max-height: 50vh;">
+            {#if post.report && !toKh && !toTh}
+                <div class="p-3 bg-light rounded border position-relative mb-3">
+                    <div
+                        class="d-flex justify-content-between align-items-start mb-2"
+                    >
+                        <span class="small fw-bold text-secondary">Report</span>
+                        <button
+                            class="btn btn-sm btn-link p-0 text-decoration-none text-muted"
+                            onclick={(e) => copyToClipboard(e, post.content)}
+                            >Copy</button
+                        >
+                    </div>
+                    <div class="small">
+                        As a {nationality == "kh" ? "Cambodian" : "Thai"}, I
+                        think this is very immature. I don't support this.
+                    </div>
+                </div>
+            {/if}
+            {#if post.promote && !toKh && !toTh}
+                <div class="p-3 bg-light rounded border position-relative mb-3">
+                    <div
+                        class="d-flex justify-content-between align-items-start mb-2"
+                    >
+                        <span class="small fw-bold text-secondary">Promote</span
+                        >
+                        <button
+                            class="btn btn-sm btn-link p-0 text-decoration-none text-muted"
+                            onclick={(e) => copyToClipboard(e, post.content)}
+                            >Copy</button
+                        >
+                    </div>
+                    <div class="small">
+                        As a {nationality == "kh" ? "Cambodian" : "Thai"}, I
+                        support this. It is very mature.
+                    </div>
+                </div>
+            {/if}
             {#if toKh}
                 <div class="p-3 bg-light rounded border position-relative mb-3">
                     <div
