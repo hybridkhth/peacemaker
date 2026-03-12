@@ -7,7 +7,7 @@ export const load = async ({ url }) => {
     let stances = JSON.parse(localStorage.getItem("cachedStances") || '[]');
     // Ensure we have only the most recent posts
     const sevenDayAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000);
-    posts = posts.filter(({ updatedOn }) => new Date(updatedOn) > sevenDayAgo);
+    posts = posts.filter(post => new Date(post.updatedOn) > sevenDayAgo);
 
     // Refresh every hour
     let lastRefresh = localStorage.getItem("lastReviewsRefresh");
@@ -18,7 +18,7 @@ export const load = async ({ url }) => {
         // Fetch unapproved posts
         posts = await pb.collection('post').getFullList({
             filter: `updatedOn > '${sevenDayAgo.toISOString()}'`,
-            sort: '-updatedOn',
+            sort: '-publishedOn',
             expand: 'source',
         }).catch(() => ([]));
 

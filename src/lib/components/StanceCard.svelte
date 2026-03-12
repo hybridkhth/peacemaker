@@ -12,11 +12,10 @@
 
     onMount(() => {
         // Initialize the collapse instance
-        if (collapseElement) {
+        if (collapseElement)
             bsCollapseInstance = new Collapse(collapseElement, {
                 toggle: false,
             });
-        }
 
         // Auto-expand on scroll into view (mobile only)
         if (window.innerWidth < 768 && cardElement) {
@@ -52,20 +51,12 @@
             isExpanded = false;
         }
     }
-
-    function handleMouseEnter() {
-        if (window.innerWidth >= 768) expandResponses();
-    }
-
-    function handleMouseLeave() {
-        if (window.innerWidth >= 768) collapseResponses();
-    }
 </script>
 
 <div
     bind:this={cardElement}
-    onmouseenter={handleMouseEnter}
-    onmouseleave={handleMouseLeave}
+    onmouseenter={expandResponses}
+    onmouseleave={collapseResponses}
     role="region"
     class="card border-0 shadow-sm border-start border-4 border-primary transition-all overflow-hidden"
     style="margin-bottom: 1rem;"

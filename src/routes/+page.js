@@ -17,7 +17,7 @@ export const load = async ({ url }) => {
         // Fetch Active Posts
         posts = await pb.collection('post').getFullList({
             filter: `updatedOn > '${sevenDayAgo.toISOString()}' && currentTally < targetTally`,
-            sort: '-updatedOn',
+            sort: '-publishedOn',
             expand: 'stance,source',
         }).catch(() => ([]));
 
