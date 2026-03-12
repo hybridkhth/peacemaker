@@ -203,25 +203,24 @@
                                 >
                             </label>
                         </div>
-                        <a
-                            class="btn btn-primary px-3 shadow-sm fw-bold"
-                            href={post.url}>↗️</a
-                        >
+                        <a class="btn btn-primary" href={post.url}>↗️</a>
                         <button
-                            class="btn btn-danger px-3 shadow-sm fw-bold"
+                            class="btn btn-danger"
                             onclick={() => handleReject(post)}>x</button
                         >
                         <button
-                            class="btn btn-success fw-bold px-3 shadow-sm"
+                            class="btn btn-success"
                             onclick={() => handleAccept(post)}>✅</button
                         >
                         <button
-                            class="btn btn-success fw-bold px-3 shadow-sm"
-                            onclick={() =>
-                                (posts = [
+                            class="btn"
+                            onclick={() => {
+                                posts = [
                                     ...posts.filter((p) => p.id != post.id),
                                     post,
-                                ])}>defer</button
+                                ];
+                                updateCache();
+                            }}>defer</button
                         >
                     </div>
                 </div>

@@ -13,19 +13,13 @@
         return lastPeriod > 0 ? sliced.slice(0, lastPeriod + 1) : sliced;
     };
 
-    let toKh = post.expand.stance[nationality + "_kh"];
-    let toTh = post.expand.stance[nationality + "_th"];
+    let toKh = post.expand?.stance?.[nationality + "_kh"];
+    let toTh = post.expand?.stance?.[nationality + "_th"];
     let xURL;
     if (post.needs?.includes(nationality + "_kh"))
-        if (isX && post.expand.stance[nationality + "_kh_x"])
-            toKh = post.expand.stance[nationality + "_kh_x"];
-        else if (isX && !post.expand.stance[nationality + "_kh_x"])
-            toKh = truncateForX(post.expand.stance[nationality + "_kh"]);
+        toKh = truncateForX(post.expand?.stance?.[nationality + "_kh"]);
     if (post.needs?.includes(nationality + "_th"))
-        if (isX && post.expand.stance[nationality + "_th_x"])
-            toTh = post.expand.stance[nationality + "_th_x"];
-        else if (isX && !post.expand.stance[nationality + "_th_x"])
-            toTh = truncateForX(post.expand.stance[nationality + "_th"]);
+        toTh = truncateForX(post.expand?.stance?.[nationality + "_th"]);
     if (isX) {
         // construct the url so that it's already pasted
         const postId = new URL(post.url).pathname.split("/").pop();
@@ -67,7 +61,7 @@
                         : ''} fs-4"
                     target="_blank"
                 >
-                    {post.expand.stance.id.replace(/_/g, " ")}
+                    {post.expand?.stance?.id.replace(/_/g, " ")}
                 </a>
                 <div class="d-flex gap-2 mt-2">
                     {#if post.report}
@@ -76,7 +70,7 @@
                     {#if post.promote}
                         <span class="badge bg-success shadow-sm">Promote</span>
                     {/if}
-                    {#if nationality == "kh" && post.expand.stance.needVPN}
+                    {#if nationality == "kh" && post.expand?.stance?.needVPN}
                         <span class="badge bg-danger shadow-sm">need VPN</span>
                     {/if}
                 </div>
