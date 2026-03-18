@@ -52,8 +52,8 @@
 {/if}
 
 <div class="d-flex flex-column min-vh-100">
-	<nav class="navbar bg-light container-fluid position-relative p-2">
-		<div class="d-flex align-items-center gap-3">
+	<nav class="navbar bg-light p-2">
+		<div class="container-fluid d-flex align-items-center gap-3">
 			<a class="navbar-brand m-0" href="/">Peacemaker</a>
 			<div class="d-flex gap-3">
 				<a class="nav-link text-secondary" href="/sources">Sources</a>
@@ -63,11 +63,11 @@
 		</div>
 	</nav>
 
-	<div class="container mt-4 flex-grow-1">
+	<div class="container mt-3 flex-grow-1">
 		<slot />
 	</div>
 
-	<footer class="py-3 my-4 border-top mt-auto">
+	<footer class="py-3 border-top mt-auto">
 		<div
 			class="container d-flex justify-content-center align-items-center gap-3"
 		>

@@ -14,9 +14,11 @@
 
     checkSubscription().then((sub) => (isSubscribed = !!sub));
 
-    let showWelcomeScreen = !localStorage.getItem("welcomeAlreadyShown");
+    // cuz if we want welcome post and nationality to be transactional
+    let showWelcomeScreen = !localStorage.getItem("nationality");
     let showDonationPopup = !localStorage.getItem("donationDismissed");
 
+    // effect here cuz we want it to be after the welcome screen
     $: if (
         !isSubscribed &&
         !notificationError &&
@@ -25,7 +27,7 @@
     ) {
         if (
             !confirm(
-                "Enable notifications? We will only notify you once a day when there's at least 10 posts",
+                "Enable notifications? We will only notify you when there's at least 10 posts",
             )
         )
             localStorage.setItem("rejectedNotification", "true");
@@ -61,17 +63,11 @@
 
     // Calculate User Stats
     $: totalContributions = completedPosts.length;
-
-    const updateCache = () => {
-        localStorage.setItem("cachedPosts", JSON.stringify(posts));
-        localStorage.setItem("completedPosts", JSON.stringify(completedPosts));
-    };
 </script>
 
 {#if showWelcomeScreen}
     <WelcomeScreen
         on:complete={() => (
-            localStorage.setItem("welcomeAlreadyShown", "1"),
             (showWelcomeScreen = false),
             (nationality = localStorage.getItem("nationality"))
         )}
@@ -163,8 +159,11 @@
                         });
                         completedPosts = [...completedPosts, post.id];
                         posts = posts.filter(({ id }) => id !== post.id);
-
-                        updateCache();
+                        // no we don't remove the old post, we just mark them as completed
+                        localStorage.setItem(
+                            "completedPosts",
+                            JSON.stringify(completedPosts),
+                        );
                     }}
                 />
             </div>
@@ -203,7 +202,7 @@
 
 <style>
     .card-stack-container {
-        min-height: 600px;
+        min-height: 450px;
         display: flex;
         justify-content: center;
         align-items: flex-start;

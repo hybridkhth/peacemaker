@@ -1,38 +1,17 @@
 import { pb } from '$lib/pocketbase';
 
-export const load = async ({ url }) => {
-    const priorityFetch = url.searchParams.has('priority');
-
-    let posts = JSON.parse(localStorage.getItem("cachedReviews") || '[]');
-    let stances = JSON.parse(localStorage.getItem("cachedStances") || '[]');
-    // Ensure we have only the most recent posts
+// other reviewer would've wanted to know if the post has been reviewed
+export const load = async () => {
     const sevenDayAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000);
-    posts = posts.filter(post => new Date(post.updatedOn) > sevenDayAgo);
+    posts = await pb.collection('post').getFullList({
+        filter: `approved = false && updatedOn > '${sevenDayAgo.toISOString()}'`,
+        sort: '-publishedOn',
+        expand: 'source',
+    }).catch(() => ([]));
 
-    // Refresh every hour
-    let lastRefresh = localStorage.getItem("lastReviewsRefresh");
-    const oneHrAgo = new Date(Date.now() - 3600 * 1000);
-    const needRefresh = new Date(lastRefresh) < oneHrAgo;
-
-    if (needRefresh || !posts.length || !stances.length || priorityFetch) {
-        // Fetch unapproved posts
-        posts = await pb.collection('post').getFullList({
-            filter: `updatedOn > '${sevenDayAgo.toISOString()}'`,
-            sort: '-publishedOn',
-            expand: 'source',
-        }).catch(() => ([]));
-
-        stances = await pb.collection('stance').getFullList({
-            filter: 'approved = true',
-        }).catch(() => ([]));
-
-        // Cache the approved posts
-        localStorage.setItem("cachedPosts", JSON.stringify(posts.filter(p => p.approved)));
-        posts = posts.filter(p => !p.approved);
-        localStorage.setItem("cachedReviews", JSON.stringify(posts));
-        localStorage.setItem("cachedStances", JSON.stringify(stances));
-        localStorage.setItem("lastReviewsRefresh", new Date().toISOString());
-    }
+    stances = await pb.collection('stance').getFullList({
+        filter: 'approved = true',
+    }).catch(() => ([]));
 
     return { posts, stances };
 }

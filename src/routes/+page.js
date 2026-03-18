@@ -6,7 +6,7 @@ export const load = async ({ url }) => {
 
     // ensure we have only the most recent posts
     const sevenDayAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000);
-    posts = posts.filter(p => new Date(p.updatedOn) > sevenDayAgo);
+    posts = posts.filter(p => new Date(p.publishedOn) > sevenDayAgo);
 
     // refresh every hour
     let lastRefresh = localStorage.getItem("lastRefresh");
@@ -16,7 +16,7 @@ export const load = async ({ url }) => {
     if (needRefresh || !posts.length || priorityFetch) {
         // Fetch Active Posts
         posts = await pb.collection('post').getFullList({
-            filter: `updatedOn > '${sevenDayAgo.toISOString()}' && currentTally < targetTally`,
+            filter: `approved = true && publishedOn > '${sevenDayAgo.toISOString()}' && currentTally < targetTally`,
             sort: '-publishedOn',
             expand: 'stance,source',
         }).catch(() => ([]));

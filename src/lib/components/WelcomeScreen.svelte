@@ -102,47 +102,65 @@
         >
             <h1 class="text-center fw-bold mb-5">Our Unified Mission</h1>
 
-            <div
-                class="pillar-card p-1 shadow-sm rounded mb-5 bg-white"
-                style="border-left-color: {manifestoPillars[manifestoStep]
-                    .color};"
-            >
-                <h3 class="fw-bold mb-3">
-                    {manifestoPillars[manifestoStep].title}
-                </h3>
-                <p class="text-muted fs-5 mb-4">
-                    {manifestoPillars[manifestoStep].desc}
-                </p>
+            {#if manifestoStep < manifestoPillars.length}
                 <div
-                    class="d-flex gap-3 justify-content-center overflow-hidden"
+                    class="pillar-card p-1 shadow-sm rounded mb-5 bg-white"
+                    style="border-left-color: {manifestoPillars[manifestoStep]
+                        .color};"
                 >
-                    {#each manifestoPillars[manifestoStep].images as img, i}
-                        <div class="text-center">
-                            <img
-                                src={img}
-                                class="screenshot-frame mb-1 img-fluid"
-                                alt="Example Post"
-                                style="max-height: 350px;"
-                            />
-                        </div>
-                    {/each}
+                    <h3 class="fw-bold mb-3">
+                        {manifestoPillars[manifestoStep].title}
+                    </h3>
+                    <p class="text-muted fs-5 mb-4">
+                        {manifestoPillars[manifestoStep].desc}
+                    </p>
+                    <div
+                        class="d-flex gap-3 justify-content-center overflow-hidden"
+                    >
+                        {#each manifestoPillars[manifestoStep].images as img, i}
+                            <div class="text-center">
+                                <img
+                                    src={img}
+                                    class="screenshot-frame mb-1 img-fluid"
+                                    alt="Example Post"
+                                    style="max-height: 350px;"
+                                />
+                            </div>
+                        {/each}
+                    </div>
                 </div>
-            </div>
+            {:else}
+                <div class="text-center mb-5" in:fade>
+                    <h1 class="fw-bold mb-4">Connect with us</h1>
+                    <div class="fs-4 mb-3">
+                        Email: <a href="mailto:khmerthaipeace@gmail.com" class="text-decoration-none fw-bold">khmerthaipeace@gmail.com</a>
+                    </div>
+                    <div class="fs-4 mb-5">
+                        <a href="https://discord.gg/27XAgTgucJ" target="_blank" class="btn btn-primary btn-lg px-4 py-2">
+                             Join our Discord
+                        </a>
+                    </div>
+                </div>
+            {/if}
 
             <div class="text-center">
                 <button
-                    class="btn {manifestoStep === manifestoPillars.length - 1
+                    class="btn {manifestoStep >= manifestoPillars.length - 1
                         ? 'btn-dark'
                         : 'btn-outline-dark'} btn-lg px-5 rounded-pill shadow"
                     onclick={() => {
-                        if (manifestoStep == manifestoPillars.length - 1)
+                        if (manifestoStep >= manifestoPillars.length)
                             dispatch("complete");
                         else manifestoStep++;
                     }}
                 >
-                    {manifestoStep === manifestoPillars.length - 1
-                        ? "I Accept the Mission"
-                        : "next"}
+                    {#if manifestoStep < manifestoPillars.length - 1}
+                        next
+                    {:else if manifestoStep === manifestoPillars.length - 1}
+                        I Accept the Mission
+                    {:else}
+                        Enter the Platform
+                    {/if}
                 </button>
             </div>
 
@@ -156,6 +174,12 @@
                         style="width: 8px; height: 8px;"
                     ></div>
                 {/each}
+                <div
+                    class="rounded-circle {manifestoStep === manifestoPillars.length
+                        ? 'bg-dark'
+                        : 'bg-secondary opacity-25'}"
+                    style="width: 8px; height: 8px;"
+                ></div>
             </div>
         </div>
     {/if}
