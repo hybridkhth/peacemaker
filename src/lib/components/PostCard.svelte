@@ -61,7 +61,7 @@
                         : ''} fs-4"
                     target="_blank"
                 >
-                    {post.expand?.stance?.id.replace(/_/g, " ")}
+                    {post.expand?.stance?.id.replace(/_/g, " ") || 'link'}
                 </a>
                 <div class="d-flex gap-2 mt-2">
                     {#if post.report}

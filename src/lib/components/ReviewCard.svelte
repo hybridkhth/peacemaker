@@ -3,13 +3,13 @@
     import TwitterTextarea from "$lib/components/TwitterTextarea.svelte";
     import { pb } from "$lib/pocketbase";
 
-    let { 
-        post, 
-        stances = $bindable(), 
+    let {
+        post,
+        stances = $bindable(),
         updateCache,
         onAccept,
         onReject,
-        onDefer
+        onDefer,
     } = $props();
 
     // Local state for the current card
@@ -49,13 +49,13 @@
             promote,
             report,
         });
-        
-        onAccept({ 
-            post, 
-            needs: $state.snapshot(selectedNeeds), 
-            stanceId: selectedStanceId, 
-            promote, 
-            report 
+
+        onAccept({
+            post,
+            needs: $state.snapshot(selectedNeeds),
+            stanceId: selectedStanceId,
+            promote,
+            report,
         });
     }
 
@@ -89,12 +89,9 @@
         selectedStanceId = stanceId;
         selectedNeeds = getAvailableKeys(post).filter((k) => !!newStance[k]);
 
-        // Hide modal manually
-        const modalEl = document.getElementById('proposeStanceModal-' + post.id);
-        const modal = bootstrap.Modal.getInstance(modalEl);
-        if (modal) modal.hide();
-
         await handleAcceptLocal();
+        // cuz we cant seem to programatically close the modal for some reason
+        window.location.reload();
     }
 </script>
 
@@ -103,6 +100,14 @@
     out:fly={{ x: -300, duration: 400 }}
     class="active-card card card-body mb-3 shadow-sm border-0"
 >
+    <div class="d-flex gap-2 mt-2">
+        <span class="badge bg-danger shadow-sm"
+            >source: {post.expand.source.khmer ? "kh" : "th"}</span
+        >
+        <span class="badge bg-success shadow-sm"
+            >audiences: {post.expand.source?.audiences.join(", ")}</span
+        >
+    </div>
     <!-- Post content -->
     <p class="text-break mb-2">
         {post.content}
@@ -127,12 +132,16 @@
                     const s = stances.find((st) => st.id === e.target.value);
                     if (!s) return;
                     selectedStanceId = s.id;
-                    selectedNeeds = getAvailableKeys(post).filter((k) => !!s[k]);
+                    selectedNeeds = getAvailableKeys(post).filter(
+                        (k) => !!s[k],
+                    );
                 }}
             >
                 <option value="">Select Stance</option>
                 {#each stances as stance}
-                    <option value={stance.id}>{stance.id.replace(/_/g, " ")}</option>
+                    <option value={stance.id}
+                        >{stance.id.replace(/_/g, " ")}</option
+                    >
                 {/each}
             </select>
             <button
@@ -143,20 +152,45 @@
                 + New Stance
             </button>
         </div>
-        <div class="col-md-5 d-flex align-items-center h-100 justify-content-end gap-1">
+        <div
+            class="col-md-5 d-flex align-items-center h-100 justify-content-end gap-1"
+        >
             <div class="d-flex flex-column me-2 align-items-start">
-                <label class="form-check m-0 d-flex align-items-center gap-1" style="cursor: pointer;">
-                    <input type="checkbox" class="form-check-input" bind:checked={promote} />
-                    <span class="small fw-bold text-success" style="font-size: 0.7rem;">Promote</span>
+                <label
+                    class="form-check m-0 d-flex align-items-center gap-1"
+                    style="cursor: pointer;"
+                >
+                    <input
+                        type="checkbox"
+                        class="form-check-input"
+                        bind:checked={promote}
+                    />
+                    <span
+                        class="small fw-bold text-success"
+                        style="font-size: 0.7rem;">Promote</span
+                    >
                 </label>
-                <label class="form-check m-0 d-flex align-items-center gap-1" style="cursor: pointer;">
-                    <input type="checkbox" class="form-check-input" bind:checked={report} />
-                    <span class="small fw-bold text-danger" style="font-size: 0.7rem;">Report</span>
+                <label
+                    class="form-check m-0 d-flex align-items-center gap-1"
+                    style="cursor: pointer;"
+                >
+                    <input
+                        type="checkbox"
+                        class="form-check-input"
+                        bind:checked={report}
+                    />
+                    <span
+                        class="small fw-bold text-danger"
+                        style="font-size: 0.7rem;">Report</span
+                    >
                 </label>
             </div>
             <a class="btn btn-primary" href={post.url} target="_blank">↗️</a>
-            <button class="btn btn-danger" onclick={handleRejectLocal}>x</button>
-            <button class="btn btn-success" onclick={handleAcceptLocal}>✅</button>
+            <button class="btn btn-danger" onclick={handleRejectLocal}>x</button
+            >
+            <button class="btn btn-success" onclick={handleAcceptLocal}
+                >✅</button
+            >
             <button
                 class="btn btn-outline-secondary"
                 onclick={() => onDefer(post)}
@@ -172,7 +206,10 @@
         <div class="mt-3">
             {#each getAvailableKeys(post) as key}
                 <div class="mb-3">
-                    <label class="form-check d-flex align-items-center m-0 mb-1" style="cursor: pointer;">
+                    <label
+                        class="form-check d-flex align-items-center m-0 mb-1"
+                        style="cursor: pointer;"
+                    >
                         <input
                             class="form-check-input m-0 flex-shrink-0"
                             style="cursor: pointer;"
@@ -180,11 +217,15 @@
                             checked={selectedNeeds.includes(key)}
                             onchange={(e) => {
                                 const set = new Set(selectedNeeds);
-                                e.target.checked ? set.add(key) : set.delete(key);
+                                e.target.checked
+                                    ? set.add(key)
+                                    : set.delete(key);
                                 selectedNeeds = Array.from(set);
                             }}
                         />
-                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 ms-2 py-1">
+                        <span
+                            class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 ms-2 py-1"
+                        >
                             {key.toUpperCase().replace("_", " → ")}
                         </span>
                     </label>
@@ -193,17 +234,29 @@
                             className="mt-1"
                             style="resize: none;"
                             rows={2}
-                            placeholder="Add response for {key.toUpperCase().replace('_', ' → ')}..."
+                            placeholder="Add response for {key
+                                .toUpperCase()
+                                .replace('_', ' → ')}..."
                             bind:value={stance[key]}
                             onchange={async (e) => {
                                 const set = new Set(selectedNeeds);
-                                e.target.value.length > 0 ? set.add(key) : set.delete(key);
+                                e.target.value.length > 0
+                                    ? set.add(key)
+                                    : set.delete(key);
                                 selectedNeeds = Array.from(set);
-                                await pb.collection("stance").update(stance.id, { [key]: e.target.value });
+                                await pb
+                                    .collection("stance")
+                                    .update(stance.id, {
+                                        [key]: e.target.value,
+                                    });
                                 updateCache();
                             }}
                         />
-                        <div class="form-text small mt-1 text-end" class:text-danger={stance[key]?.length > 280} class:fw-bold={stance[key]?.length > 280}>
+                        <div
+                            class="form-text small mt-1 text-end"
+                            class:text-danger={stance[key]?.length > 280}
+                            class:fw-bold={stance[key]?.length > 280}
+                        >
                             {(stance[key] || "").length} / 280
                         </div>
                     </div>
@@ -218,33 +271,61 @@
     <div class="modal-dialog modal-dialog-centered modal-content">
         <div class="modal-header bg-light">
             <h5 class="modal-title fw-bold">Create New Strategy 🧠</h5>
-            <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+            ></button>
         </div>
 
         <div class="modal-body">
             <div class="mb-4">
-                <input type="text" class="form-control" bind:value={formId} placeholder="stance title" required />
+                <input
+                    type="text"
+                    class="form-control"
+                    bind:value={formId}
+                    placeholder="stance title"
+                    required
+                />
             </div>
 
             <div class="row g-3">
                 <div class="col-md-6">
-                    <TwitterTextarea bind:value={formKhKh} rows={3} placeholder="KH - KH" />
+                    <TwitterTextarea
+                        bind:value={formKhKh}
+                        rows={3}
+                        placeholder="KH - KH"
+                    />
                 </div>
                 <div class="col-md-6">
-                    <TwitterTextarea bind:value={formThTh} rows={3} placeholder="TH - TH" />
+                    <TwitterTextarea
+                        bind:value={formThTh}
+                        rows={3}
+                        placeholder="TH - TH"
+                    />
                 </div>
                 <div class="col-md-6">
-                    <TwitterTextarea bind:value={formKhTh} rows={3} placeholder="KH - TH" />
+                    <TwitterTextarea
+                        bind:value={formKhTh}
+                        rows={3}
+                        placeholder="KH - TH"
+                    />
                 </div>
                 <div class="col-md-6">
-                    <TwitterTextarea bind:value={formThKh} rows={3} placeholder="TH - KH" />
+                    <TwitterTextarea
+                        bind:value={formThKh}
+                        rows={3}
+                        placeholder="TH - KH"
+                    />
                 </div>
             </div>
         </div>
 
         <div class="modal-footer bg-light">
-            <button class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-            <button onclick={submitStance} class="btn btn-success px-4 fw-bold">Create & Select 🚀</button>
+            <button
+                class="btn btn-outline-secondary px-4"
+                data-bs-dismiss="modal">Cancel</button
+            >
+            <button onclick={submitStance} class="btn btn-success px-4 fw-bold"
+                >Create & Select 🚀</button
+            >
         </div>
     </div>
 </div>
