@@ -4,8 +4,8 @@
     import ReviewCard from "$lib/components/ReviewCard.svelte";
 
     let { data } = $props();
-    let posts = $state(data.posts || []);
-    let stances = $state(data.stances || []);
+    let posts = $state(data.posts);
+    let stances = $state(data.stances);
 
     function updateCache() {
         localStorage.setItem("cachedReviews", JSON.stringify($state.snapshot(posts)));

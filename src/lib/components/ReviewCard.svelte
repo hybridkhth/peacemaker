@@ -13,10 +13,10 @@
     } = $props();
 
     // Local state for the current card
-    let selectedStanceId = $state(post.stance || "");
-    let selectedNeeds = $state(post.needs || []);
-    let promote = $state(post.promote || false);
-    let report = $state(post.report || false);
+    let selectedStanceId = $state(post.stance);
+    let selectedNeeds = $state(post.needs);
+    let promote = $state(post.promote);
+    let report = $state(post.report);
 
     // Modal state
     let formId = $state("");
@@ -26,7 +26,7 @@
     let formThTh = $state("");
 
     function getAvailableKeys(post) {
-        const sourceAudiences = post.expand?.source?.audiences || ["kh", "th"];
+        const sourceAudiences = post.expand?.source?.audiences;
         const keys = [];
         if (sourceAudiences.includes("kh")) keys.push("kh_kh", "th_kh");
         if (sourceAudiences.includes("th")) keys.push("kh_th", "th_th");
@@ -60,9 +60,10 @@
     }
 
     async function handleRejectLocal() {
-        if (!confirm("Are you sure?")) return;
-        await pb.collection("post").delete(post.id);
-        onReject(post);
+        if (confirm("Are you sure?"))
+            pb.collection("post")
+                .delete(post.id)
+                .then(() => onReject(post));
     }
 
     async function submitStance() {
@@ -93,7 +94,27 @@
         // cuz we cant seem to programatically close the modal for some reason
         window.location.reload();
     }
+
+    function handleKeydown(e) {
+        if (e.key === "Enter") {
+            // Ignore shortcut if typing in form elements or clicking buttons/links
+            if (
+                ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(
+                    e.target.tagName,
+                )
+            )
+                return;
+
+            if (!selectedStanceId && !promote && !report) {
+                handleRejectLocal();
+            } else {
+                handleAcceptLocal();
+            }
+        }
+    }
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <div
     in:fly={{ x: 300, duration: 400 }}
@@ -102,7 +123,11 @@
 >
     <div class="d-flex gap-2 mt-2">
         <span class="badge bg-danger shadow-sm"
-            >source: {post.expand.source.khmer ? "kh" : "th"}</span
+            >source: {post.expand.source.name ||
+                post.expand.source.id.replace("_", " ")}</span
+        >
+        <span class="badge bg-danger shadow-sm"
+            >side: {post.expand.source.khmer ? "kh" : "th"}</span
         >
         <span class="badge bg-success shadow-sm"
             >audiences: {post.expand.source?.audiences.join(", ")}</span
@@ -188,8 +213,10 @@
             <a class="btn btn-primary" href={post.url} target="_blank">↗️</a>
             <button class="btn btn-danger" onclick={handleRejectLocal}>x</button
             >
-            <button class="btn btn-success" onclick={handleAcceptLocal}
-                >✅</button
+            <button
+                hidden={!selectedStanceId && !promote && !report}
+                class="btn btn-success"
+                onclick={handleAcceptLocal}>✅</button
             >
             <button
                 class="btn btn-outline-secondary"
