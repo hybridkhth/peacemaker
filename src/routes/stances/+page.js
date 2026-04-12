@@ -8,8 +8,17 @@ export const load = async () => {
 
     if (needRefresh || !stances.length) {
         stances = await pb.collection('stance').getFullList({
-            sort: '-date',
+            sort: '-rank',
         }).catch(() => { [] });
+
+        const stanceFrequencies = await pb.collection('stance_frequency').getFullList().catch(() => ([]));
+        // transform {id, count} to {stanceId: count}
+        const stanceFrequenciesMap = stanceFrequencies.reduce((acc, stanceFrequency) => {
+            acc[stanceFrequency.id] = stanceFrequency.count;
+            return acc;
+        }, {});
+        // stance frequency is {id, count}, now we sort the stances by frequency
+        stances.sort((a, b) => stanceFrequenciesMap[b.id] - stanceFrequenciesMap[a.id]);
 
         localStorage.setItem("cachedStances", JSON.stringify(stances));
         localStorage.setItem("stanceLastRefresh", new Date().toISOString());

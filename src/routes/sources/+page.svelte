@@ -96,7 +96,8 @@
                                         class="mb-0 text-truncate"
                                         style="max-width: 300px;"
                                     >
-                                        {source.id.replace("text", "")}
+                                        {source.title ??
+                                            source.id.replaceAll(_, " ")}
                                     </h6>
                                 </div>
                             </div>
