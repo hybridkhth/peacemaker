@@ -13,7 +13,7 @@
     } = $props();
 
     // Local state for the current card
-    let selectedStanceId = $state(post.expand?.stance?.id || "");
+    let selectedStanceId = $state(post.stance || "");
     let selectedNeeds = $state(post.needs || []);
     let promote = $state(post.promote || false);
     let report = $state(post.report || false);
